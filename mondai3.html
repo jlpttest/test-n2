@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Từ Vựng Tiếng Nhật</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #f3f4f6;
+        }
+
+        .correct {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #166534 !important;
+        }
+
+        .wrong {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen pb-12">
+
+    <div class="max-w-2xl mx-auto px-4 pt-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-slate-800 mb-2">Luyện Tập Hán Tự & Từ Vựng</h1>
+            <p class="text-slate-600">Chọn đáp án đúng nhất điền vào chỗ trống</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="bg-white rounded-full h-3 w-full mb-6 shadow-sm overflow-hidden">
+            <div id="progress-bar" class="bg-blue-500 h-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-card" class="bg-white rounded-2xl shadow-xl p-6 md:p-8 transition-all">
+            <div class="flex justify-between items-center mb-6 text-sm font-semibold text-slate-500">
+                <span id="question-number">Câu hỏi 1/65</span>
+                <span id="score-display">Điểm: 0</span>
+            </div>
+
+            <div id="question-content" class="mb-8">
+                <h2 id="question-text" class="text-xl md:text-2xl font-semibold text-slate-800 leading-relaxed mb-4">
+                    Loading...
+                </h2>
+            </div>
+
+            <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Options will be injected here -->
+            </div>
+
+            <div id="feedback" class="mt-8 hidden p-4 rounded-xl text-center font-medium border"></div>
+
+            <div class="mt-8 flex justify-end">
+                <button id="next-btn"
+                    class="hidden bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold transition-all shadow-lg shadow-blue-200">
+                    Câu tiếp theo
+                </button>
+            </div>
+        </div>
+
+        <!-- Final Results -->
+        <div id="results-card" class="hidden bg-white rounded-2xl shadow-xl p-10 text-center">
+            <div class="text-6xl mb-4">🎉</div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">Hoàn thành!</h2>
+            <p class="text-slate-600 mb-6">Bạn đã trả lời đúng <span id="final-score"
+                    class="font-bold text-blue-600">0</span> câu hỏi.</p>
+            <button onclick="location.reload()"
+                class="bg-slate-800 text-white px-8 py-3 rounded-xl font-bold hover:bg-slate-900 transition-all">
+                Làm lại từ đầu
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "昨日の試合は、私たちのチームが２（　　）１で勝った。", options: ["反", "比", "差", "対"], answer: 4, note: "対 (たい): Tỉ số, đối" },
+            { q: "１年前のテレビドラマが、来週から（　　）放送される。", options: ["改", "再", "更", "復"], answer: 2, note: "再放送 (さいほうそう): Phát sóng lại" },
+            { q: "このレストランは予約（　　）です。", options: ["則", "法", "制", "系"], answer: 3, note: "予約制 (よやくせい): Chế độ đặt trước" },
+            { q: "この大学は就職（　　）が高い。", options: ["率", "割", "度", "倍"], answer: 1, note: "就職率 (しゅうしょくりつ): Tỉ lệ có việc làm" },
+            { q: "今は（　　）制度からの移行時期だ。", options: ["先", "旧", "昔", "元"], answer: 2, note: "旧制度 (きゅうせいど): Chế độ cũ" },
+            { q: "社長の代わりに（　　）社長が会見を行った。", options: ["従", "準", "補", "副"], answer: 4, note: "副社長 (ふくしゃちょう): Phó giám đốc" },
+            { q: "彼の発言は（　　）責任だと批判された。", options: ["不", "無", "放", "否"], answer: 2, note: "無責任 (むせきにん): Vô trách nhiệm" },
+            { q: "週末の遊園地は、 子ども（　　）の客でいっぱいだった。", options: ["連れ", "込み", "付き", "加え"], answer: 1, note: "子連れ (こづれ): Dẫn theo trẻ con" },
+            { q: "友達にパーティーの招待（　　）を送った。", options: ["書", "便", "状", "紙"], answer: 3, note: "招待状 (しょうたいじょう): Thư mời" },
+            { q: "弟は、買ったばかりの（　　）新しい靴をはいて出かけていった。", options: ["実", "真", "素", "本"], answer: 2, note: "真っ新しい (まったらしい): Mới tinh" },
+            { q: "試合会場には、各チームの応援（　）も来ている。", options: ["党", "団", "集", "族"], answer: 2, note: "応援団 (おうえんだん): Đội cổ vũ" },
+            { q: "その計画は自然環境に（　）影響を与えかねない。", options: ["陰", "劣", "危", "悪"], answer: 4, note: "悪影響 (あくえいきょう): Ảnh hưởng xấu" },
+            { q: "今回の実験の成功（　）は高いと言われている。", options: ["倍", "割", "比", "率"], answer: 4, note: "成功率 (せいこうりつ): Tỉ lệ thành công" },
+            { q: "彼の話はあまりに現実（　）していて、誰も同意しなかった。", options: ["抜け", "落ち", "離れ", "逃げ"], answer: 3, note: "現実離れ (げんじつばなれ): Xa rời thực tế" },
+            { q: "この辺りはヨーロッパ（　）の家が多くて、日本だとは思えない。", options: ["風", "状", "態", "類"], answer: 1, note: "風 (ふう): Phong cách, kiểu" },
+            { q: "男女の結婚（　　）の違いについて調べた。", options: ["観", "識", "念", "察"], answer: 1, note: "結婚観 (けっこんかん): Quan điểm kết hôn" },
+            { q: "ここでは（　　）水準の医療が受けられる。", options: ["頂", "上", "高", "特"], answer: 3, note: "高水準 (こうすいじゅん): Tiêu chuẩn cao" },
+            { q: "今日は大学の講義で日本（　　）の経営について学んだ。", options: ["状", "類", "式", "則"], answer: 3, note: "日本式 (にほんしき): Kiểu Nhật" },
+            { q: "開封しても、（　　）使用の物は返品可能です。", options: ["外", "否", "前", "未"], answer: 4, note: "未使用 (みしよう): Chưa sử dụng" },
+            { q: "受験生なので、勉強（　　）の毎日だ。", options: ["漬け", "浸し", "溶け", "満ち"], answer: 1, note: "勉強漬け (べんきょうづけ): Chìm đắm trong học tập" },
+            { q: "留学を通して ( 　) 文化に触れ、多くのことを学んだ。", options: ["差", "違", "離", "異"], answer: 4, note: "異文化 (いぶんか): Khác biệt văn hóa" },
+            { q: "この絵画展では、森氏の作品が年代 (　 ) に紹介されている。", options: ["順", "連", "番", "序"], answer: 1, note: "年代順 (ねんだいじゅん): Theo trình tự thời gian" },
+            { q: "この土地は、国の管理 (　) に置かれている。", options: ["室", "付", "下", "限"], answer: 3, note: "管理下 (かんりか): Dưới sự quản lý" },
+            { q: "今月から駅前の (　 ) 開発が始まった。", options: ["改", "復", "再", "重"], answer: 3, note: "再開発 (さいかいはつ): Tái quy hoạch/phát triển" },
+            { q: "この薬の (　 ) 成分を確認した。", options: ["真", "主", "本", "要"], answer: 2, note: "主成分 (しゅせいぶん): Thành phần chính" },
+            { q: "昨日、（　 ）夜中に電話で起こされた。", options: ["正", "実", "本", "真"], answer: 4, note: "真夜中 (まよなか): Giữa đêm" },
+            { q: "昨日の選挙の投票（　 ）は非常に高かった。", options: ["割", "率", "値", "比"], answer: 2, note: "投票率 (とうひょうりつ): Tỉ lệ bỏ phiếu" },
+            { q: "この本棚の本は、作家名のアルファベット（　 ）に並んでいます。", options: ["順", "番", "序", "位"], answer: 1, note: "順 (じゅん): Theo thứ tự" },
+            { q: "外からあまり見えないように、この窓は（ 　）透明のガラスにしてある", options: ["弱", "中", "低", "半"], answer: 4, note: "半透明 (はんとうめい): Bán trong suốt" },
+            { q: "海外のホテルでも日本（ 　）のサービスを取り入れるところが増えているらしい。", options: ["似", "流", "類", "法"], answer: 2, note: "日本流 (にほんりゅう): Phong cách Nhật" },
+            { q: "書類に記入ミスがあったので、直してから（　 ）提出するように言われた。", options: ["改", "次", "再", "復"], answer: 3, note: "再提出 (さいていしゅつ): Nộp lại" },
+            { q: "3時10分東京駅（　 ）の新幹線に乗る予定です。", options: ["始", "発", "出", "離"], answer: 2, note: "駅発 (えきはつ): Xuất phát từ nhà ga" },
+            { q: "歌謡曲からクラシックまで、音楽（　 ）に興味があります。", options: ["共同", "全面", "共通", "全般"], answer: 4, note: "全般 (ぜんぱん): Toàn bộ, tổng thể" },
+            { q: "会長候補の中では北川氏が（　 ）有力だと言われている", options: ["特", "最", "項", "極"], answer: 2, note: "有力 (ゆうりょく): Có triển vọng nhất" },
+            { q: "宿題を夏休み（　 ）に出さなければならない。", options: ["明け", "閉め", "分け", "止め"], answer: 1, note: "夏休み明け (なつやすみあけ): Hết kỳ nghỉ hè" },
+            { q: "歴史小説家西村氏の代表的な作品を収めた作品 ( 　) が発行された。", options: ["集", "族", "部", "団"], answer: 1, note: "作品集 (さくひんしゅう): Tập tác phẩm" },
+            { q: "ここから駅まで行くなら、線路 (　 ) の道を行くのが一番早いですよ。", options: ["付き", "並び", "沿い", "従い"], answer: 3, note: "線路沿い (せんろぞい): Dọc theo đường tàu" },
+            { q: "田中先生は、子どもの英語教育に関する (　 ) 問題について研究している。", options: ["総", "複", "数", "諸"], answer: 4, note: "諸問題 (しょもんだい): Các vấn đề" },
+            { q: "大きな図書館に行きたいが、遠いのでけっこう電車 (　 ) がかかる。", options: ["金", "賃", "料", "財"], answer: 2, note: "電車賃 (でんしゃちん): Tiền tàu" },
+            { q: "町は朝からお祭りムード (　 ) だった。", options: ["一例", "一面", "一種", "一色"], answer: 4, note: "一色 (いっしょく): Tràn ngập (một màu/không khí)" },
+            { q: "（　　）制度には、大きな問題があります。 ", options: ["近", "在", "常", "現"], answer: 4, note: "現制度 (げんせいど): Chế độ hiện hành" },
+            { q: "伯父は、電車の中で財布を盗まれてから用心（　　）なった。", options: ["濃く", "強く", "深く", "高く"], answer: 3, note: "用心深く (ようじんぶかく): Cẩn thận, thận trọng" },
+            { q: "このアンケートでは、（　　）団体の活動についてお尋ねします。", options: ["貴", "尊", "敬", "偉"], answer: 1, note: "貴団体 (きだんたい): Quý đoàn thể (cách gọi trang trọng)" },
+            { q: "この建物は (　　) 町長の時代に建てられたものだ。", options: ["先", "古", "前", "昔"], answer: 3, note: "前町長 (ぜんちょうちょう): Thị trưởng đời trước" },
+            { q: "池田さんには何度も助けてもらっているので、今回は頼み (　　 ) 。", options: ["づらい", "わるい", "きつい", "よわい"], answer: 1, note: "頼みづらい (たのみづらい): Khó nhờ vả" },
+            { q: "この歌の歌詞は政治 ( 　　) が強いように感じられる。", options: ["香", "風", "味", "色"], answer: 4, note: "政治色 (せいじしょく): Màu sắc chính trị" },
+            { q: "この動物は、敵に襲われると、体をボール（　　）に丸めて身を守る。", options: ["式", "感", "状", "性"], answer: 3, note: "状 (じょう): Hình dạng" },
+            { q: "明日のシンポジウムは（　　）会場で行われるので、ご注意ください。", options: ["離", "違", "別", "補"], answer: 3, note: "別会場 (べつかいじょう): Hội trường khác" },
+            { q: "あの会社は、（　　）社長になってから経営方針が変わった。", options: ["現", "直", "今", "近"], answer: 1, note: "現社長 (げんしゃちょう): Giám đốc hiện tại" },
+            { q: "正月もスキー（　　）は、人でいっぱいだ。", options: ["所", "場", "区", "地"], answer: 2, note: "スキー場 (スキーじょう): Khu trượt tuyết" },
+            { q: "（　　）学期から新しいプログラムが始まる。", options: ["明", "近", "隣", "来"], answer: 4, note: "来学期 (らいがっき): Học kỳ tới" },
+            { q: "この高校は進学（　　）が非常に高く、ほとんどの生徒が大学に進む。", options: ["量", "値", "率", "割"], answer: 3, note: "進学率 (しんがくりつ): Tỉ lệ học lên" },
+            { q: "大臣の下に二人の（　　）大臣がいるのが一般的です。", options: ["補", "助", "次", "副"], answer: 4, note: "副大臣 (ふくだいじん): Thứ trưởng" },
+            { q: "スポーツテストの結果を学年（　　）に見ると、一年生だけが昨年を上回っていた。", options: ["別", "境", "段", "節"], answer: 1, note: "学年別 (がくねんべつ): Theo khối lớp" },
+            { q: "駅の北側には、住宅（　　）が広がっている。", options: ["枠", "界", "域", "街"], answer: 4, note: "住宅街 (じゅうたくがい): Khu dân cư" },
+            { q: "資料を見ると、数値に（　　）正確なところがあった。", options: ["否", "反", "非", "不"], answer: 4, note: "不正確 (ふせいかく): Không chính xác" },
+            { q: "この料理は野菜が多く（　　）カロリーだ。", options: ["弱", "低", "下", "欠"], answer: 2, note: "低カロリー (ていかろりー): Calo thấp" },
+            { q: "スーツを着た会社員（　　）の人に道を尋たずねられた。", options: ["風", "類", "状", "式"], answer: 1, note: "風 (ふう): Có vẻ như, phong thái" },
+            { q: "日本は（　　）外国から資源を輸入している。", options: ["多", "種", "諸", "複"], answer: 3, note: "諸外国 (しょがいこく): Các nước khác" },
+            { q: "４月中にご入会になると、（　　）年度の会費が無料になります。", options: ["発", "開", "頭", "初"], answer: 4, note: "初年度 (しょねんど): Năm đầu tiên" },
+            { q: "今の社長は、（　　）社長より 15 歳も若い。", options: ["先", "前", "作", "去"], answer: 2, note: "前社長 (ぜんしゃちょう): Giám đốc tiền nhiệm" },
+            { q: "ここは会員（　　）のスポーツクラブだ。", options: ["令", "制", "則", "形"], answer: 2, note: "会員制 (かいいんせい): Chế độ hội viên" },
+            { q: "休日の公園は家族（　　）でいっぱいだった。", options: ["込み", "付き", "伴い", "連れ"], answer: 4, note: "家族連れ (かぞくづれ): Đi cùng gia đình" },
+            { q: "前の席の人は石川さんのような気がするが、（　　）後ろからでは顔が見えない。", options: ["本", "正", "真", "完"], answer: 3, note: "真後ろ (まうしろ): Ngay phía sau" }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const questionText = document.getElementById("question-text");
+        const optionsGrid = document.getElementById("options-grid");
+        const feedback = document.getElementById("feedback");
+        const nextBtn = document.getElementById("next-btn");
+        const questionNumber = document.getElementById("question-number");
+        const scoreDisplay = document.getElementById("score-display");
+        const progressBar = document.getElementById("progress-bar");
+        const quizCard = document.getElementById("quiz-card");
+        const resultsCard = document.getElementById("results-card");
+        const finalScore = document.getElementById("final-score");
+
+        function loadQuestion() {
+            const currentQuestion = questions[currentQuestionIndex];
+
+            // UI Reset
+            feedback.classList.add("hidden");
+            feedback.className = "mt-8 hidden p-4 rounded-xl text-center font-medium border";
+            nextBtn.classList.add("hidden");
+            optionsGrid.innerHTML = "";
+
+            // Set content
+            questionNumber.innerText = `Câu hỏi ${currentQuestionIndex + 1}/${questions.length}`;
+            questionText.innerText = currentQuestion.q;
+
+            // Progress
+            const progress = ((currentQuestionIndex) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Render options
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement("button");
+                button.className = "option-btn p-4 text-lg border-2 border-slate-200 rounded-xl text-left transition-all duration-200 font-medium text-slate-700";
+                button.innerHTML = `<span class="inline-block w-8 text-slate-400 font-bold">${index + 1}.</span> ${option}`;
+                button.onclick = () => checkAnswer(index + 1, button);
+                optionsGrid.appendChild(button);
+            });
+        }
+
+        function checkAnswer(selectedIndex, selectedButton) {
+            const currentQuestion = questions[currentQuestionIndex];
+            const buttons = optionsGrid.querySelectorAll("button");
+
+            // Disable all buttons
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === currentQuestion.answer) {
+                selectedButton.classList.add("correct");
+                score++;
+                scoreDisplay.innerText = `Điểm: ${score}`;
+                showFeedback(true, currentQuestion.note);
+            } else {
+                selectedButton.classList.add("wrong");
+                // Highlight correct one
+                buttons[currentQuestion.answer - 1].classList.add("correct");
+                showFeedback(false, currentQuestion.note);
+            }
+
+            nextBtn.classList.remove("hidden");
+        }
+
+        function showFeedback(isCorrect, note) {
+            feedback.classList.remove("hidden");
+            if (isCorrect) {
+                feedback.classList.add("bg-green-50", "border-green-200", "text-green-700");
+                feedback.innerHTML = `✨ Đúng rồi! <br><small class="text-slate-500">${note}</small>`;
+            } else {
+                feedback.classList.add("bg-red-50", "border-red-200", "text-red-700");
+                feedback.innerHTML = `❌ Sai rồi. Đáp án đúng là số ${questions[currentQuestionIndex].answer}. <br><small class="text-slate-500">${note}</small>`;
+            }
+        }
+
+        nextBtn.onclick = () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        };
+
+        function showResults() {
+            progressBar.style.width = `100%`;
+            quizCard.classList.add("hidden");
+            resultsCard.classList.remove("hidden");
+            finalScore.innerText = `${score}/${questions.length}`;
+        }
+
+        // Initialize
+        loadQuestion();
+    </script>
+</body>
+
+</html>

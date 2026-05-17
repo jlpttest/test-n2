@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JLPT Master - Trung Tâm Ôn Tập Tổng Hợp</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', 'Noto Sans JP', sans-serif; background-color: #f8fafc; }
+        /* Hiệu ứng loading giả lập khi chuyển trang cho mượt */
+        .iframe-container { position: relative; width: 100%; height: 100%; }
+        .spinner {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); z-index: 0;
+        }
+        iframe { position: relative; z-index: 10; background: transparent; }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col overflow-hidden">
+
+    <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-md p-4 flex-shrink-0 z-20">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 text-white font-black rounded-xl px-3 py-1.5 text-xl shadow-md">JLPT</div>
+                <div>
+                    <h1 class="text-lg font-extrabold tracking-tight">Hệ Thống Luyện Đề Trung Tâm</h1>
+                    <p class="text-xs text-slate-400">Chuyển đổi linh hoạt giữa các phần thi Mondai</p>
+                </div>
+            </div>
+            <div class="hidden sm:flex items-center space-x-2 text-xs bg-slate-800/60 px-3 py-1.5 rounded-xl border border-slate-700">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-slate-300 font-medium">Sẵn sàng ôn tập</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden relative">
+        
+        <aside class="w-64 bg-white border-r border-slate-200 flex flex-col justify-between flex-shrink-0 hidden md:flex z-10 shadow-sm">
+            <div class="p-4 space-y-6">
+                <div>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-3 px-2">Danh mục Mondai</span>
+                    <nav id="menu-nav" class="space-y-1">
+                        <button onclick="loadMondai('mondai1.html', this)" class="menu-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl bg-indigo-50 text-indigo-600 font-semibold transition text-sm">
+                            <span class="text-lg">🎏</span>
+                            <span>Mondai 1: Cách đọc Kanji</span>
+                        </button>
+                        
+                        <button onclick="loadMondai('mondai2.html', this)" class="menu-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-50 font-medium transition text-sm">
+                            <span class="text-lg">✍️</span>
+                            <span>Mondai 2: Cách viết Kanji</span>
+                        </button>
+
+                        <button onclick="loadMondai('mondai3.html', this)" class="menu-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-50 font-medium transition text-sm">
+                            <span class="text-lg">📖</span>
+                            <span>Mondai 3: Điền từ vựng</span>
+                        </button>
+
+                        <button onclick="loadMondai('mondai4.hmtl.html', this)" class="menu-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-50 font-medium transition text-sm">
+                            <span class="text-lg">🧠</span>
+                            <span>Mondai 4: Ngữ pháp / Hậu tố</span>
+                        </button>
+
+                        <button onclick="loadMondai('mondai5.html', this)" class="menu-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-50 font-medium transition text-sm">
+                            <span class="text-lg">🎯</span>
+                            <span>Mondai 5: Từ đồng nghĩa</span>
+                        </button>
+                    </nav>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-100 bg-slate-50/50 text-center">
+                <p class="text-[11px] text-slate-400 font-medium">Học tập tập trung • Không gián đoạn</p>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col bg-slate-100 overflow-hidden relative">
+            
+            <div class="md:hidden bg-white border-b border-slate-200 p-2 flex gap-1 overflow-x-auto scrollbar-none flex-shrink-0">
+                <button onclick="loadMondai('mondai1.html', this)" class="mobile-btn shrink-0 text-xs font-bold px-3 py-2 rounded-lg bg-indigo-600 text-white">M1</button>
+                <button onclick="loadMondai('mondai2.html', this)" class="mobile-btn shrink-0 text-xs font-medium px-3 py-2 rounded-lg bg-slate-100 text-slate-600">M2</button>
+                <button onclick="loadMondai('mondai3.html', this)" class="mobile-btn shrink-0 text-xs font-medium px-3 py-2 rounded-lg bg-slate-100 text-slate-600">M3</button>
+                <button onclick="loadMondai('mondai4.hmtl.html', this)" class="mobile-btn shrink-0 text-xs font-medium px-3 py-2 rounded-lg bg-slate-100 text-slate-600">M4</button>
+                <button onclick="loadMondai('mondai5.html', this)" class="mobile-btn shrink-0 text-xs font-medium px-3 py-2 rounded-lg bg-slate-100 text-slate-600">M5</button>
+            </div>
+
+            <div class="iframe-container flex-1">
+                <div class="spinner text-center">
+                    <div class="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+                    <p class="text-xs text-slate-400 font-medium">Đang tải dữ liệu bài học...</p>
+                </div>
+                
+                <iframe id="content-frame" src="mondai1.html" class="w-full h-full border-none shadow-inner" allow="autoplay"></iframe>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function loadMondai(fileName, element) {
+            const frame = document.getElementById('content-frame');
+            
+            // Đổi đường dẫn iframe để nạp trang tương ứng
+            frame.src = fileName;
+
+            // Xử lý đổi màu Active cho giao diện Máy tính (Sidebar)
+            if(element.classList.contains('menu-btn')) {
+                document.querySelectorAll('#menu-nav .menu-btn').forEach(btn => {
+                    btn.className = "menu-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-50 font-medium transition text-sm";
+                });
+                element.className = "menu-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl bg-indigo-50 text-indigo-600 font-semibold transition text-sm";
+            }
+
+            // Xử lý đổi màu Active cho giao diện Điện thoại
+            if(element.classList.contains('mobile-btn')) {
+                document.querySelectorAll('.mobile-btn').forEach(btn => {
+                    btn.className = "mobile-btn shrink-0 text-xs font-medium px-3 py-2 rounded-lg bg-slate-100 text-slate-600";
+                });
+                element.className = "mobile-btn shrink-0 text-xs font-bold px-3 py-2 rounded-lg bg-indigo-600 text-white";
+            }
+        }
+    </script>
+</body>
+</html>

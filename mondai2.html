@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luyện tập Kanji N2 - 12/2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .kanji-highlight {
+            color: #4f46e5;
+            font-weight: 700;
+            border-bottom: 2px solid #4f46e5;
+        }
+
+        .option-btn {
+            transition: all 0.2s;
+            border: 2px solid #e2e8f0;
+            text-align: left;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #4f46e5;
+            background-color: #f5f3ff;
+            transform: translateX(4px);
+        }
+
+        .correct {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #166534 !important;
+        }
+
+        .wrong {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body class="p-4 md:p-8">
+
+    <div class="max-w-3xl mx-auto">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+            <div>
+                <h1 class="text-xl font-bold text-slate-800">Luyện tập Kanji N2</h1>
+                <p class="text-sm text-slate-500">Dựa trên danh sách câu hỏi của bạn</p>
+            </div>
+            <div class="text-right">
+                <div class="text-xs font-bold text-slate-400 uppercase tracking-widest">Tiến độ</div>
+                <div class="text-2xl font-mono font-bold text-indigo-600" id="progress">0/0</div>
+            </div>
+        </div>
+
+        <!-- Quiz Area -->
+        <div id="quiz-container" class="bg-white p-8 rounded-3xl shadow-xl border border-white">
+            <div id="question-box" class="fade-in">
+                <div id="question-text" class="text-2xl leading-relaxed mb-8 text-slate-800"></div>
+                <div id="options-grid" class="grid grid-cols-1 gap-3"></div>
+            </div>
+
+            <!-- Feedback Area -->
+            <div id="feedback" class="mt-8 p-6 rounded-2xl hidden border-2">
+                <div class="flex items-start space-x-4">
+                    <span id="feedback-icon" class="text-2xl"></span>
+                    <div>
+                        <h3 id="feedback-title" class="font-bold mb-1"></h3>
+                        <p id="feedback-desc" class="text-slate-600 text-sm italic"></p>
+                    </div>
+                </div>
+                <button onclick="next()"
+                    class="mt-6 w-full bg-slate-900 text-white py-4 rounded-xl font-bold hover:bg-black transition-all">Câu
+                    tiếp theo &rarr;</button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center bg-white p-12 rounded-3xl shadow-xl">
+            <h2 class="text-3xl font-black mb-4">Kết quả</h2>
+            <p class="text-slate-500 mb-8">Bạn đã hoàn thành bài luyện tập!</p>
+            <div class="text-5xl font-mono font-bold text-indigo-600 mb-8" id="final-score">0</div>
+            <button onclick="location.reload()" class="bg-indigo-600 text-white px-8 py-3 rounded-full font-bold">Làm
+                lại</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "6. 来月、スポーツ大会が<span class='kanji-highlight'>かいさい</span>される。", o: ["開催", "開幕", "開演", "開講"], c: 0, m: "開催 (KHAI THÔI): Tổ chức" },
+            { q: "7. 小林さんは<span class='kanji-highlight'>たより</span>になる人だ。", o: ["依り", "任り", "頼り", "援り"], c: 2, m: "頼り (LẠI): Sự tin cậy" },
+            { q: "8. 最近忙しくて生活のリズムが<span class='kanji-highlight'>みだれて</span>いる。", o: ["破れて", "乱れて", "荒れて", "暴れて"], c: 1, m: "乱れる (LOẠN): Bị rối loạn" },
+            { q: "9. 東京駅までの<span class='kanji-highlight'>うんちん</span>はいくらですか。", o: ["運貸", "運費", "運賃", "運貨"], c: 2, m: "運賃 (VẬN NHẪM): Cước phí vận chuyển" },
+            { q: "10. 近くの公園でドラマの<span class='kanji-highlight'>さつえい</span>が行われた。", o: ["録映", "撮映", "録影", "撮影"], c: 3, m: "撮影 (TOÁT ẢNH): Quay phim" },
+            { q: "6. Ａ地点からＢ地点までの<span class='kanji-highlight'>きょり</span>を測った。", o: ["距離", "距理", "拒離", "拒理"], c: 0, m: "距離 (CỰ LY): Khoảng cách" },
+            { q: "7. <span class='kanji-highlight'>おどろかせて</span>しまって、すみません。", o: ["怖かせて", "焦かせて", "驚かせて", "騒かせて"], c: 2, m: "驚かせる (KINH): Làm ngạc nhiên/giật mình" },
+            { q: "8. 森さんは塾の<span class='kanji-highlight'>こうし</span>をしています。", o: ["構師", "構士", "講師", "講士"], c: 2, m: "講師 (GIẢNG SƯ): Giảng viên" },
+            { q: "9. 今日もまだ<span class='kanji-highlight'>うで</span>に痛みがあります。", o: ["腹", "胸", "腰", "腕"], c: 3, m: "腕 (OẢN): Cánh tay" },
+            { q: "10. 姉はたくさんの友達に<span class='kanji-highlight'>めぐまれて</span>いる。", o: ["恵まれて", "善まれて", "幸まれて", "喜まれて"], c: 0, m: "恵まれる (HUỆ): Được ban cho/may mắn có" },
+            { q: "6. 多くの人が集まったため、 会場の中は<span class='kanji-highlight'>こんらん</span>していた。", o: ["混乱", "混雑", "困乱", "困雑"], c: 0, m: "混乱 (HỖN LOẠN): Sự hỗn loạn" },
+            { q: "7. この計画は<span class='kanji-highlight'>じゅんちょう</span>に進んでいる。", o: ["準長", "準調", "順長", "順調"], c: 3, m: "順調 (THUẬN ĐIỀU): Thuận lợi" },
+            { q: "8. A社とB社が<span class='kanji-highlight'>あらそって</span>いる。", o: ["争って", "戦って", "競って", "抗って"], c: 0, m: "争う (TRANH): Tranh chấp/tranh giành" },
+            { q: "9. 先生に<span class='kanji-highlight'>してき</span>された部分を直した。", o: ["指的", "指摘", "支的", "支摘"], c: 1, m: "指摘 (CHỈ TRÍCH): Chỉ ra" },
+            { q: "10. この絵は空の色がとても<span class='kanji-highlight'>あざやか</span>だ。", o: ["照やか", "晴やか", "鮮やか", "濃やか"], c: 2, m: "鮮やか (TIÊN): Rực rỡ" },
+            { q: "6. 友人を家に<span class='kanji-highlight'>まねいた</span>。", o: ["伯いた", "招いた", "泊いた", "召いた"], c: 1, m: "招く (CHIÊU): Mời" },
+            { q: "7. 安全性が<span class='kanji-highlight'>ほしょう</span>されている。", o: ["補証", "保正", "保証", "補正"], c: 2, m: "保証 (BẢO CHỨNG): Bảo đảm" },
+            { q: "8. さまざまな<span class='kanji-highlight'>もよおし</span>を行っている。", o: ["携し", "催し", "推し", "権し"], c: 1, m: "催し (THÔI): Sự kiện/hội họp" },
+            { q: "9. お札を<span class='kanji-highlight'>こうか</span>に替えた。", o: ["硬貨", "固貨", "硬価", "固価"], c: 0, m: "硬貨 (NGẠNH HÓA): Tiền xu" },
+            { q: "10. 商品がここで<span class='kanji-highlight'>せいぞう</span>されている。", o: ["製増", "制増", "制造", "製造"], c: 3, m: "製造 (CHẾ TẠO): Sản xuất" },
+            { q: "6. 文章は<span class='kanji-highlight'>かんけつ</span>に書いてください。", o: ["完決", "簡決", "簡潔", "完潔"], c: 2, m: "簡潔 (GIẢN KHIẾT): Ngắn gọn/súc tích" },
+            { q: "7. 資料を<span class='kanji-highlight'>ごさんしょう</span>ください。", o: ["賛照", "参照", "賛考", "参考"], c: 1, m: "参照 (THAM CHIẾU): Tham khảo" },
+            { q: "8. 肉が<span class='kanji-highlight'>こげて</span>しまった。", o: ["焦げて", "焼げて", "熱げて", "煙げて"], c: 0, m: "焦げる (TIÊU): Cháy khét" },
+            { q: "9. 医者に<span class='kanji-highlight'>しょうじょう</span>を伝えた。", o: ["障情", "障状", "症情", "症状"], c: 3, m: "症状 (CHỨNG TRẠNG): Triệu chứng" },
+            { q: "10. <span class='kanji-highlight'>こころよく</span>応じてくれた。", o: ["希く", "快く", "敬く", "喜く"], c: 1, m: "快く (KHOÁI): Một cách sẵn lòng/vui vẻ" },
+            { q: "6. 多くの観光客が<span class='kanji-highlight'>おとずれる</span>。", o: ["往れる", "伺れる", "参れる", "訪れる"], c: 3, m: "訪れる (PHỎNG): Ghé thăm" },
+            { q: "7. 野菜が<span class='kanji-highlight'>しゅうかく</span>できた。", o: ["集穫", "集得", "収穫", "収得"], c: 2, m: "収穫 (THU HOẠCH): Thu hoạch" },
+            { q: "8. すごい<span class='kanji-highlight'>いきおい</span>で食べ始めた。", o: ["乱い", "勢い", "荒い", "暴い"], c: 1, m: "勢い (THẾ): Sức mạnh/đà/khí thế" },
+            { q: "9. <span class='kanji-highlight'>そしき</span>が大きくなる。", o: ["祖識", "組識", "組織", "祖織"], c: 2, m: "組織 (TỔ CHỨC): Tổ chức" },
+            { q: "10. 町の<span class='kanji-highlight'>いたるところ</span>に花がある。", o: ["至るところ", "及るところ", "減るところ", "総るところ"], c: 0, m: "至るところ (CHÍ): Khắp mọi nơi" },
+            { q: "6. <span class='kanji-highlight'>しんけん</span>にかんがえていなかった。", o: ["真険", "真剣", "信険", "信剣"], c: 1, m: "真剣 (CHÂN KIẾM): Nghiêm túc" },
+            { q: "7. 向上に<span class='kanji-highlight'>つとめて</span>いきたい。", o: ["志めて", "勧めて", "勤めて", "努めて"], c: 3, m: "努める (NỖ): Cố gắng/nỗ lực" },
+            { q: "8. 売上を<span class='kanji-highlight'>きふ</span>しました。", o: ["寄符", "貴付", "寄付", "貴符"], c: 2, m: "寄付 (KÝ PHÓ): Quyên góp" },
+            { q: "9. <span class='kanji-highlight'>そくざに</span>否定された。", o: ["即座に", "速座に", "即差に", "速差に"], c: 0, m: "即座に (TỨC TỌA): Ngay lập tức" },
+            { q: "10. そんなに<span class='kanji-highlight'>せめたら</span>かわいそう。", o: ["凝めたら", "怒めたら", "憎めたら", "責めたら"], c: 3, m: "責める (TRÁCH): Trách móc/đổ lỗi" },
+            { q: "6. 洗濯物がまだ<span class='kanji-highlight'>しめっぽい</span>。", o: ["汚っぽい", "泡っぽい", "汗っぽい", "湿っぽい"], c: 3, m: "湿っぽい (THẤP): Ẩm ướt" },
+            { q: "7. プリンターが<span class='kanji-highlight'>せつぞく</span>されている。", o: ["設属", "接属", "設族", "接続"], c: 3, m: "接続 (TIẾP TỤC): Kết nối" },
+            { q: "8. 親に<span class='kanji-highlight'>さからって</span>進学した。", o: ["逆らって", "敵らって", "拒って", "争って"], c: 0, m: "逆らう (NGHỊCH): Chống đối/ngược lại" },
+            { q: "9. 社長のやり方を<span class='kanji-highlight'>ひはん</span>する。", o: ["非判", "批判", "批反", "非反"], c: 1, m: "批判 (PHÊ PHÁN): Phê bình/chỉ trích" },
+            { q: "10. 機能の面で<span class='kanji-highlight'>おとっている</span>。", o: ["悪って", "負って", "劣って", "乏って"], c: 2, m: "劣る (LIỆT): Kém hơn/thua kém" },
+            { q: "6. 池が<span class='kanji-highlight'>こおった</span>。", o: ["凍った", "結った", "固った", "冷った"], c: 0, m: "凍る (ĐÔNG): Đóng băng" },
+            { q: "7. エネルギー問題の<span class='kanji-highlight'>とうろん</span>。", o: ["党論", "討論", "討議", "党議"], c: 1, m: "討論 (THẢO LUẬN): Thảo luận" },
+            { q: "8. 動物を<span class='kanji-highlight'>すくう</span>活動。", o: ["治う", "助う", "救う", "療う"], c: 2, m: "救う (CỨU): Cứu giúp" },
+            { q: "9. 売れ行きは<span class='kanji-highlight'>こうちょう</span>だ。", o: ["好調", "快調", "好長", "快長"], c: 0, m: "好調 (HẢO ĐIỀU): Thuận lợi/tiến triển tốt" },
+            { q: "10. <span class='kanji-highlight'>えいきゅう</span>に動くわけではない。", o: ["延久", "永遠", "永久", "延遠"], c: 2, m: "永久 (VĨNH CỬU): Vĩnh cửu" },
+            { q: "6. 大学院に<span class='kanji-highlight'>ざいせき</span>している。", o: ["採籍", "在簿", "在籍", "採簿"], c: 2, m: "在籍 (TẠI TỊCH): Đang theo học/đăng ký" },
+            { q: "7. 指示に<span class='kanji-highlight'>したがって</span>ください。", o: ["沿って", "従って", "伴って", "頼って"], c: 1, m: "従う (TÙNG): Theo/tuân theo" },
+            { q: "8. この国は<span class='kanji-highlight'>ふくし</span>が充実している。", o: ["副仕", "副祉", "福仕", "福祉"], c: 3, m: "福祉 (PHÚC LỢI): Phúc lợi xã hội" },
+            { q: "9. <span class='kanji-highlight'>りょうしゅうしょ</span>を発行した。", o: ["領収書", "了収書", "領修書", "了修書"], c: 0, m: "領収書 (LĨNH THU THƯ): Hóa đơn" },
+            { q: "10. 息が<span class='kanji-highlight'>あらくなった</span>。", o: ["暴く", "激く", "荒く", "雑く"], c: 2, m: "荒い (HOANG): Gấp gáp/dữ dội (thở)" },
+            { q: "6. 自然が<span class='kanji-highlight'>ゆたかな</span>ところだ。", o: ["恵か", "富か", "豊か", "満か"], c: 2, m: "豊か (PHONG): Phong phú/giàu có" },
+            { q: "7. 考える力を<span class='kanji-highlight'>やしなう</span>。", o: ["得う", "築う", "育う", "養う"], c: 3, m: "養う (DƯỠNG): Nuôi dưỡng/rèn luyện" },
+            { q: "8. ガラスの<span class='kanji-highlight'>はへん</span>に注意。", o: ["破片", "被片", "破辺", "被辺"], c: 0, m: "破片 (PHÁ PHIẾN): Mảnh vỡ" },
+            { q: "9. 夜間でも<span class='kanji-highlight'>けいび</span>の人がいる。", o: ["警秘", "警備", "係備", "係秘"], c: 1, m: "警備 (CẢNH BỊ): Bảo vệ/cảnh bị" },
+            { q: "10. 詳しい説明は<span class='kanji-highlight'>はぶきます</span>。", o: ["略きます", "除きます", "省きます", "抜きます"], c: 2, m: "省く (TỈNH): Lược bỏ/tiết kiệm" },
+            { q: "6. 交通ルールに<span class='kanji-highlight'>いはん</span>します。", o: ["偉判", "偉反", "違判", "違反"], c: 3, m: "違反 (VI PHẢN): Vi phạm" },
+            { q: "7. <span class='kanji-highlight'>いさましい</span>声が聞こえた。", o: ["戦ましい", "勇ましい", "騒ましい", "勢ましい"], c: 1, m: "勇ましい (DŨNG): Dũng mãnh/hùng hồn" },
+            { q: "8. <span class='kanji-highlight'>ようきな</span>音楽が流れていた。", o: ["揚起", "揚気", "陽気", "陽起"], c: 2, m: "陽気 (DƯƠNG KHÍ): Vui vẻ/náo nhiệt" },
+            { q: "9. ドラماを<span class='kanji-highlight'>みのがして</span>しまった。", o: ["見逃して", "見延して", "見欠して", "見去して"], c: 0, m: "見逃す (KIẾN ĐÀO): Bỏ lỡ" },
+            { q: "10. 道路を<span class='kanji-highlight'>かくちょう</span>する工事。", o: ["拡張", "広張", "拡長", "広長"], c: 0, m: "拡張 (KHUẾCH TRƯƠNG): Mở rộng" },
+            { q: "6. お金持ちになりたいという<span class='kanji-highlight'>よく</span>がない。", o: ["欲", "望", "求", "情"], c: 0, m: "欲 (DỤC): Ham muốn/lòng tham" },
+            { q: "7. 私の職業は、<span class='kanji-highlight'>はいゆう</span>です。", o: ["非憂", "非優", "俳憂", "俳優"], c: 3, m: "俳優 (BÀI ƯU): Diễn viên" },
+            { q: "8. 家族と<span class='kanji-highlight'>はなれて</span>暮らす。", o: ["逃れて", "別れて", "離れて", "避けて"], c: 2, m: "離れる (LY): Cách xa/rời xa" },
+            { q: "9. 医師の<span class='kanji-highlight'>しんだん</span>を受ける。", o: ["身断", "診断", "身談", "診談"], c: 1, m: "診断 (CHẨN ĐOÁN): Chẩn đoán" },
+            { q: "10. 大きさが<span class='kanji-highlight'>ひとしい</span>。", o: ["並しい", "等しい", "似しい", "比しい"], c: 1, m: "等しい (ĐẲNG): Bằng nhau" }
+        ];
+
+        let current = 0;
+        let score = 0;
+        let answered = false;
+
+        function updateProgress() {
+            document.getElementById('progress').innerText = `${current + 1} / ${questions.length}`;
+        }
+
+        function render() {
+            answered = false;
+            const q = questions[current];
+            document.getElementById('question-text').innerHTML = q.q;
+            document.getElementById('feedback').classList.add('hidden');
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+
+            q.o.forEach((opt, i) => {
+                const b = document.createElement('button');
+                b.className = 'option-btn p-5 rounded-2xl bg-white font-medium text-lg flex items-center gap-4';
+                b.innerHTML = `<span class="w-8 h-8 flex items-center justify-center bg-slate-100 rounded-lg text-xs text-slate-400 font-bold">${i + 1}</span> <span>${opt}</span>`;
+                b.onclick = () => check(i);
+                grid.appendChild(b);
+            });
+            updateProgress();
+        }
+
+        function check(idx) {
+            if (answered) return;
+            answered = true;
+
+            const q = questions[current];
+            const btns = document.querySelectorAll('.option-btn');
+            const fb = document.getElementById('feedback');
+
+            if (idx === q.c) {
+                score++;
+                btns[idx].classList.add('correct');
+                fb.className = "mt-8 p-6 rounded-2xl border-2 bg-green-50 border-green-200 fade-in";
+                document.getElementById('feedback-icon').innerText = "✅";
+                document.getElementById('feedback-title').innerText = "Chính xác!";
+                document.getElementById('feedback-title').className = "font-bold text-green-700";
+            } else {
+                btns[idx].classList.add('wrong');
+                btns[q.c].classList.add('correct');
+                fb.className = "mt-8 p-6 rounded-2xl border-2 bg-red-50 border-red-200 fade-in";
+                document.getElementById('feedback-icon').innerText = "❌";
+                document.getElementById('feedback-title').innerText = "Chưa đúng!";
+                document.getElementById('feedback-title').className = "font-bold text-red-700";
+            }
+
+            document.getElementById('feedback-desc').innerText = `Giải nghĩa: ${q.m}`;
+            fb.classList.remove('hidden');
+        }
+
+        function next() {
+            if (current < questions.length - 1) {
+                current++;
+                render();
+            } else {
+                document.getElementById('quiz-container').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+                document.getElementById('final-score').innerText = `${score} / ${questions.length}`;
+            }
+        }
+
+        window.onload = render;
+    </script>
+</body>
+
+</html>

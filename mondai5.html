@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JLPT Synonyms Challenge - Web Ôn Tập Từ Đồng Nghĩa</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Inter & Kosugi Maru (Japanese Style) -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kosugi+Maru&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+        }
+
+        .jp-font {
+            font-family: 'Kosugi Maru', 'Noto Sans JP', sans-serif;
+        }
+
+        /* Custom Cherry Blossom Animations */
+        .cherry-blossom {
+            position: absolute;
+            background: #ffd1dc;
+            border-radius: 150% 0 150% 150%;
+            pointer-events: none;
+            opacity: 0.6;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: translateY(100vh) translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body
+    class="bg-amber-50/40 text-slate-800 min-h-screen relative overflow-x-hidden transition-colors duration-300 dark:bg-slate-900 dark:text-slate-100">
+
+    <div id="blossom-container" class="absolute inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <div class="max-w-6xl mx-auto px-4 py-6 relative z-10 flex flex-col min-h-screen">
+        <!-- HEADER -->
+        <header
+            class="flex flex-col md:flex-row justify-between items-center gap-4 mb-8 border-b border-orange-100 pb-5 dark:border-slate-800">
+            <div class="flex items-center gap-3">
+                <div
+                    class="bg-rose-500 text-white p-3 rounded-2xl shadow-md shadow-rose-200 dark:shadow-none animate-pulse">
+                    <span class="text-2xl font-bold jp-font">同</span>
+                </div>
+                <div>
+                    <h1
+                        class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-rose-600 to-orange-500 bg-clip-text text-transparent dark:from-rose-400 dark:to-orange-400">
+                        JLPT Synonyms Master
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Bí kíp chinh phục dạng bài Từ Đồng
+                        Nghĩa JLPT N3 - N2</p>
+                </div>
+            </div>
+
+            <!-- Quick Settings -->
+            <div class="flex items-center gap-3">
+                <button id="theme-btn"
+                    class="p-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 transition dark:bg-slate-800 dark:border-slate-700 text-lg"
+                    title="Đổi giao diện">
+                    🌙
+                </button>
+                <div
+                    class="bg-white px-4 py-2 rounded-xl shadow-sm border border-slate-100 flex items-center gap-2 dark:bg-slate-800 dark:border-slate-700">
+                    <span class="text-emerald-500 font-bold" id="stats-correct-rate">0%</span>
+                    <span class="text-xs text-slate-400">Tỉ lệ đúng</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 flex-1">
+            <!-- SIDEBAR NAVIGATION & PROGRESS -->
+            <aside class="lg:col-span-1 space-y-6">
+                <div
+                    class="bg-white p-5 rounded-3xl shadow-sm border border-orange-50/50 dark:bg-slate-800 dark:border-slate-700/50 space-y-4">
+                    <h3 class="font-bold text-sm text-slate-400 uppercase tracking-wider">Chế độ học tập</h3>
+
+                    <nav class="flex flex-col gap-2">
+                        <button id="nav-quiz"
+                            class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-rose-500 text-white font-semibold shadow-md shadow-rose-100 transition-all dark:shadow-none w-full text-left">
+                            <span>🎯</span>
+                            <span>Luyện tập (Trắc nghiệm)</span>
+                        </button>
+                        <button id="nav-flash"
+                            class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-slate-50 text-slate-600 hover:bg-slate-100 font-semibold transition w-full text-left dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600">
+                            <span>🎴</span>
+                            <span>Sổ từ & Flashcard</span>
+                        </button>
+                        <button id="nav-challenge"
+                            class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-slate-50 text-slate-600 hover:bg-slate-100 font-semibold transition w-full text-left dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600">
+                            <span>⚡</span>
+                            <span>Thử thách 60s</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <div
+                    class="bg-gradient-to-tr from-rose-50 to-orange-50/50 p-5 rounded-3xl border border-rose-100/50 dark:from-slate-800/50 dark:to-slate-700/50 dark:border-slate-700 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-bold text-slate-700 dark:text-slate-200">Tiến độ của bạn</h4>
+                        <span id="progress-text"
+                            class="text-xs bg-rose-100 text-rose-700 font-bold px-2.5 py-1 rounded-full dark:bg-rose-950 dark:text-rose-300">0/75</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-3.5 overflow-hidden dark:bg-slate-700">
+                        <div id="progress-bar"
+                            class="bg-gradient-to-r from-rose-500 to-orange-400 h-full rounded-full transition-all duration-500"
+                            style="width: 0%"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-2 text-xs text-slate-500 dark:text-slate-400">
+                        <div class="bg-white/80 p-2.5 rounded-xl text-center dark:bg-slate-800/80">
+                            <div class="font-extrabold text-emerald-600 dark:text-emerald-400 text-base"
+                                id="score-correct">0</div>
+                            Đã làm đúng
+                        </div>
+                        <div class="bg-white/80 p-2.5 rounded-xl text-center dark:bg-slate-800/80">
+                            <div class="font-extrabold text-rose-600 dark:text-rose-400 text-base" id="score-wrong">0
+                            </div>
+                            Đã làm sai
+                        </div>
+                    </div>
+                    <button id="reset-progress-btn"
+                        class="w-full py-2 bg-slate-200/50 hover:bg-slate-200 hover:text-red-500 transition text-slate-500 text-xs font-semibold rounded-xl dark:bg-slate-700/50 dark:hover:bg-slate-700 dark:text-slate-400">
+                        🔄 Reset tất cả dữ liệu
+                    </button>
+                </div>
+            </aside>
+
+            <!-- MAIN WORKSPACE -->
+            <main class="lg:col-span-3">
+                <!-- PANEL: QUIZ MODE -->
+                <div id="panel-quiz" class="space-y-6">
+                    <!-- Quiz Card -->
+                    <div
+                        class="bg-white rounded-3xl shadow-sm border border-orange-50/50 p-6 md:p-8 dark:bg-slate-800 dark:border-slate-700/50 space-y-6 relative overflow-hidden">
+                        <div class="flex justify-between items-center text-xs text-slate-400 font-bold">
+                            <span
+                                class="bg-orange-50 text-orange-600 px-3 py-1.5 rounded-lg dark:bg-slate-700 dark:text-orange-400 uppercase">Câu
+                                hỏi số <span id="quiz-index">1</span></span>
+                            <button id="bookmark-btn"
+                                class="flex items-center gap-1.5 text-slate-400 hover:text-yellow-500 transition">
+                                <span id="bookmark-icon">☆</span> Lưu từ này
+                            </button>
+                        </div>
+
+                        <!-- Question Sentence -->
+                        <div class="space-y-4">
+                            <h2 id="quiz-sentence"
+                                class="text-xl md:text-2xl font-medium leading-relaxed jp-font py-4 text-slate-800 dark:text-slate-100">
+                                -- Đang tải câu hỏi --
+                            </h2>
+                            <p class="text-sm text-slate-400 italic">Tìm từ có ý nghĩa gần nhất với phần gạch chân ở
+                                trên.</p>
+                        </div>
+
+                        <!-- Options Grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="quiz-options">
+                            <!-- Options will be dynamically rendered here -->
+                        </div>
+
+                        <!-- Feedback Box (Hidden initially) -->
+                        <div id="quiz-feedback" class="hidden p-5 rounded-2xl border transition-all duration-300">
+                            <div class="flex items-start gap-3">
+                                <span id="feedback-icon" class="text-2xl"></span>
+                                <div class="space-y-1">
+                                    <h4 id="feedback-title" class="font-bold text-lg">Đúng rồi!</h4>
+                                    <p id="feedback-desc"
+                                        class="text-sm text-slate-600 dark:text-slate-300 font-medium"></p>
+                                    <p id="feedback-meaning"
+                                        class="text-xs text-slate-500 dark:text-slate-400 italic pt-1 border-t border-slate-100 dark:border-slate-700 mt-2">
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div
+                            class="flex justify-between items-center pt-4 border-t border-slate-100 dark:border-slate-700">
+                            <button id="tts-sentence-btn"
+                                class="flex items-center gap-2 text-sm font-semibold text-rose-500 hover:text-rose-600 transition">
+                                🔊 Nghe phát âm
+                            </button>
+                            <button id="next-btn"
+                                class="bg-slate-800 text-white px-6 py-3 rounded-2xl font-bold hover:bg-slate-700 transition dark:bg-slate-700 dark:hover:bg-slate-600 flex items-center gap-2 shadow-md">
+                                Next <span>➔</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL: FLASHCARD MODE -->
+                <div id="panel-flash" class="hidden space-y-6">
+                    <div
+                        class="bg-white rounded-3xl shadow-sm border border-orange-50/50 p-6 dark:bg-slate-800 dark:border-slate-700/50 space-y-6">
+                        <div class="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4">
+                            <div>
+                                <h2 class="text-xl font-bold">Thư Viện Từ Đồng Nghĩa</h2>
+                                <p class="text-xs text-slate-400">Học nhanh qua flashcards hoặc tra cứu các cặp từ đồng
+                                    nghĩa.</p>
+                            </div>
+                            <!-- Filters -->
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <input id="flash-search" type="text" placeholder="Tìm kiếm từ..."
+                                    class="px-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-400 dark:bg-slate-700 dark:border-slate-600 w-full md:w-48">
+                                <select id="flash-filter"
+                                    class="px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-400 dark:bg-slate-700 dark:border-slate-600">
+                                    <option value="all">Tất cả từ vựng</option>
+                                    <option value="bookmarked">⭐ Đã lưu</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Card Deck Grid -->
+                        <div id="flash-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Word list items rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL: CHALLENGE MODE -->
+                <div id="panel-challenge" class="hidden space-y-6">
+                    <div
+                        class="bg-white rounded-3xl shadow-sm border border-orange-50/50 p-6 md:p-8 dark:bg-slate-800 dark:border-slate-700/50 text-center space-y-8">
+
+                        <!-- Initial state -->
+                        <div id="challenge-start-screen" class="space-y-6 max-w-md mx-auto py-8">
+                            <div class="text-6xl animate-bounce">⏱️</div>
+                            <h2 class="text-2xl font-extrabold">Thử Thách Phản Xạ 60 Giây!</h2>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Hệ thống sẽ chọn ngẫu nhiên các câu
+                                hỏi đồng nghĩa. Hãy trả lời thật nhanh để đạt điểm tối đa trước khi hết giờ!</p>
+                            <div
+                                class="p-4 bg-orange-50 rounded-2xl border border-orange-100 text-left text-xs text-orange-700 dark:bg-slate-700/50 dark:border-slate-600 dark:text-orange-300">
+                                💡 Mỗi câu trả lời đúng được <strong class="text-base font-bold">+10</strong> điểm. Trả
+                                lời sai <strong class="text-base font-bold">-5</strong> điểm.
+                            </div>
+                            <div class="text-sm font-bold text-slate-600 dark:text-slate-300">
+                                Kỷ lục của bạn: <span id="challenge-high-score"
+                                    class="text-amber-500 text-lg font-extrabold">0</span> điểm
+                            </div>
+                            <button id="challenge-start-btn"
+                                class="w-full bg-gradient-to-r from-rose-500 to-orange-400 hover:from-rose-600 hover:to-orange-500 text-white font-bold py-4 rounded-2xl shadow-lg transition transform active:scale-95">
+                                BẮT ĐẦU NGAY
+                            </button>
+                        </div>
+
+                        <!-- Active State -->
+                        <div id="challenge-game-screen" class="hidden space-y-6">
+                            <div
+                                class="flex justify-between items-center border-b border-slate-100 pb-4 dark:border-slate-700">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-slate-400 text-xs font-bold uppercase">Thời gian còn lại</span>
+                                    <div class="text-xl font-extrabold text-rose-500 jp-font" id="challenge-timer">60s
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-slate-400 text-xs font-bold uppercase">Điểm số</span>
+                                    <div class="text-xl font-extrabold text-emerald-500" id="challenge-score">0</div>
+                                </div>
+                            </div>
+
+                            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden dark:bg-slate-700">
+                                <div id="challenge-timer-progress"
+                                    class="bg-rose-500 h-full transition-all duration-1000" style="width: 100%"></div>
+                            </div>
+
+                            <!-- Question Panel -->
+                            <div
+                                class="bg-slate-50 p-6 rounded-2xl text-left border border-slate-100 dark:bg-slate-900/40 dark:border-slate-800">
+                                <h3 id="challenge-sentence" class="text-xl font-medium jp-font leading-relaxed">
+                                    Sentence here...
+                                </h3>
+                            </div>
+
+                            <!-- Options -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left" id="challenge-options">
+                                <!-- Options populated dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Finished state -->
+                        <div id="challenge-end-screen" class="hidden space-y-6 max-w-md mx-auto py-8">
+                            <div class="text-5xl">🏆</div>
+                            <h2 class="text-2xl font-extrabold">Hết Giờ!</h2>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Bạn đã hoàn thành thử thách phản xạ
+                                nhanh 60 giây.</p>
+
+                            <div
+                                class="bg-rose-50 dark:bg-slate-800 p-6 rounded-3xl border border-rose-100 dark:border-slate-700 grid grid-cols-2 gap-4">
+                                <div>
+                                    <div class="text-xs text-slate-400">Điểm đạt được</div>
+                                    <div class="text-3xl font-black text-rose-500" id="challenge-final-score">0</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-slate-400">Số câu đúng</div>
+                                    <div class="text-3xl font-black text-emerald-500" id="challenge-correct-count">0
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button id="challenge-restart-btn"
+                                class="w-full bg-slate-800 text-white font-bold py-3.5 rounded-2xl hover:bg-slate-700 transition">
+                                Thử thách lại
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="mt-12 border-t border-slate-200 py-6 text-center text-xs text-slate-400 dark:border-slate-800">
+            <p>© 2026 JLPT Synonyms Study Companion. Thiết kế trực quan hỗ trợ ôn thi N3/N2.</p>
+        </footer>
+    </div>
+
+    <!-- AUDIO & SCRIPT CONTROLLER -->
+    <script>
+        // JLPT Synonym Word Database (Parsed accurately from user input)
+        const quizData = [
+            {
+                id: 1,
+                sentence: "あまり<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>勝手な</span>ことは言わないでくだいさい。",
+                target: "勝手（かって）な",
+                options: ["わがままな", "うるさい", "消極的な", "情けない"],
+                answer: 0,
+                explanation: "勝手（かって）な = わがままな (Ích kỷ, tùy tiện, tự ý)",
+                meaning: "Đừng nói những lời ích kỷ, tùy tiện quá như vậy."
+            },
+            {
+                id: 2,
+                sentence: "あの人は<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>たびたび</span>夜遅くに電話をかけてくる。",
+                target: "たびたび",
+                options: ["たまに", "何度も", "たいてい", "突然"],
+                answer: 1,
+                explanation: "たびたび = 何度（なんど）も (Thường xuyên, nhiều lần)",
+                meaning: "Người đó thường xuyên gọi điện thoại cho tôi vào đêm muộn."
+            },
+            {
+                id: 3,
+                sentence: "この靴は<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>ぶかぶか</span>だ。",
+                target: "ぶかぶか",
+                options: ["とても重い", "とても小さい", "とても軽い", "とても大きい"],
+                answer: 3,
+                explanation: "ぶかぶか = とても大きい (Quá rộng, thùng thình)",
+                meaning: "Đôi giày này rộng thùng thình."
+            },
+            {
+                id: 4,
+                sentence: "同じ分野の専門家でも、立場によって<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>見解</span>が異なる。",
+                target: "見解（けんかい）",
+                options: ["教え方", "調べ方", "考え方", "決め方"],
+                answer: 2,
+                explanation: "見解（けんかい） = 考え方（かんがえかた） (Quan điểm, cách nghĩ)",
+                meaning: "Ngay cả các chuyên gia trong cùng một lĩnh vực, quan điểm cũng khác nhau tùy thuộc vào lập trường."
+            },
+            {
+                id: 5,
+                sentence: "先週、車を<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>レンタルした</span>。",
+                target: "レンタルした",
+                options: ["修理した", "借りた", "検査した", "買った"],
+                answer: 1,
+                explanation: "レンタルした = 借りた (Thuê, mượn)",
+                meaning: "Tuần trước, tôi đã thuê một chiếc ô tô."
+            },
+            {
+                id: 6,
+                sentence: "森さんはこの辺りに店を<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>所有している</span>らしい。",
+                target: "所有（しょゆう）している",
+                options: ["探して", "借りて", "持って", "建てて"],
+                answer: 2,
+                explanation: "所有している = 持っている (Sở hữu, nắm giữ, có)",
+                meaning: "Nghe nói anh Mori sở hữu một cửa hàng ở khu vực này."
+            },
+            {
+                id: 7,
+                sentence: "佐藤さんは<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>おそらく</span>来ないと思う。",
+                target: "おそらく",
+                options: ["たぶん", "当然", "やはり", "絶対"],
+                answer: 0,
+                explanation: "おそらく = たぶん (Có lẽ, e là)",
+                meaning: "Tôi nghĩ có lẽ anh Sato sẽ không đến đâu."
+            },
+            {
+                id: 8,
+                sentence: "まだ<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>収納していない</span>物がたくさんある。",
+                target: "収納（しゅうのう）していない",
+                options: ["集めて", "預けて", "返して", "しまって"],
+                answer: 3,
+                explanation: "収納（しゅうのう）する = しまう (Cất đi, thu dọn)",
+                meaning: "Vẫn còn rất nhiều đồ đạc chưa được thu dọn, cất gọn đi."
+            },
+            {
+                id: 9,
+                sentence: "妹は母に似て<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>小柄だ</span>。",
+                target: "小柄（こがら）だ",
+                options: ["声が小さい", "力が弱い", "体が小さい", "心が弱い"],
+                answer: 2,
+                explanation: "小柄（こがら）だ = 体が小さい (Vóc dáng nhỏ bé, thấp bé)",
+                meaning: "Em gái tôi giống mẹ, có vóc dáng nhỏ bé."
+            },
+            {
+                id: 10,
+                sentence: "鈴木さんは<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>無口だ</span>。",
+                target: "無口（むくち）だ",
+                options: ["あまり笑わない", "あまり話さない", "あまり怒らない", "あまり食べない"],
+                answer: 1,
+                explanation: "無口（むくち）だ = あまり話さない (Ít nói, lầm lì)",
+                meaning: "Anh Suzuki là người ít nói."
+            },
+            {
+                id: 11,
+                sentence: "明日は今日より<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>やや</span>涼しくなると思います。",
+                target: "やや",
+                options: ["絶対", "もっと", "たぶん", "少し"],
+                answer: 3,
+                explanation: "やや = 少し (Một chút, hơi hơi)",
+                meaning: "Tôi nghĩ ngày mai sẽ hơi mát mẻ hơn hôm nay một chút."
+            },
+            {
+                id: 12,
+                sentence: "私はこれくらいの<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>テンポ</span>の曲が歌いやすいと思う。",
+                target: "テンポ",
+                options: ["速さ", "長さ", "高さ", "明るさ"],
+                answer: 0,
+                explanation: "テンポ = 速さ (Nhịp độ, tốc độ nhạc)",
+                meaning: "Tôi thấy những ca khúc có nhịp độ như thế này thì dễ hát hơn."
+            },
+            {
+                id: 13,
+                sentence: "昨日、<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>妙な</span>話を聞いた。",
+                target: "妙（みょう）な",
+                options: ["うれしい", "変な", "なつかしい", "嫌な"],
+                answer: 1,
+                explanation: "妙（みょう）な = 変（へん）な (Kì lạ, kì quặc)",
+                meaning: "Hôm qua tôi đã nghe thấy một câu chuyện rất kì lạ."
+            },
+            {
+                id: 14,
+                sentence: "高橋さんは、<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>ささやくように</span>話した。",
+                target: "ささやく",
+                options: ["急いで", "ゆっくり", "大声で", "小声で"],
+                answer: 3,
+                explanation: "ささやく = 小声（こごえ）で話す (Thì thầm, nói nhỏ)",
+                meaning: "Anh Takahashi đã nói chuyện bằng giọng thì thầm nhỏ nhẹ."
+            },
+            {
+                id: 15,
+                sentence: "鈴木氏は、<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>かつて</span>フランスに住んでいた。",
+                target: "かつて",
+                options: ["確か", "主に", "以前", "しばらく"],
+                answer: 2,
+                explanation: "かつて = 以前（いぜん） (Trước đây, đã từng)",
+                meaning: "Ông Suzuki trước đây đã từng sống ở Pháp."
+            },
+            {
+                id: 16,
+                sentence: "高橋さんはとても<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>愉快な</span>人だ。",
+                target: "愉快（ゆかい）な",
+                options: ["面白い", "おしゃれな", "親切な", "かわいい"],
+                answer: 0,
+                explanation: "愉快（ゆかい）な = 面白い（おもしろい） (Thú vị, vui tính, sảng khoái)",
+                meaning: "Anh Takahashi là một người vô cùng thú vị."
+            },
+            {
+                id: 17,
+                sentence: "それは確かに<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>やむをえない</span>ことだと思う。",
+                target: "やむをえない",
+                options: ["もったいない", "なさけない", "つまらない", "しかたない"],
+                answer: 3,
+                explanation: "やむをえない = しかたない (Không còn cách nào khác, đành chịu)",
+                meaning: "Tôi nghĩ chuyện đó đúng là bất khả kháng, không còn cách nào khác."
+            },
+            {
+                id: 18,
+                sentence: "少し<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>息抜きした</span>ほうがいいよ。",
+                target: "息抜き（いきぬき）する",
+                options: ["待って", "急いだ", "休んだ", "働いた"],
+                answer: 2,
+                explanation: "息抜きする = 休む (Xả hơi, nghỉ ngơi tạm thời)",
+                meaning: "Cậu nên nghỉ xả hơi một lát đi thì tốt hơn."
+            },
+            {
+                id: 19,
+                sentence: "今日はとても<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>ついていた</span>。",
+                target: "ついている",
+                options: ["気分が悪かった", "運が悪かった", "気分がよかった", "運がよかった"],
+                answer: 3,
+                explanation: "ついている = 運（うん）がよかった (May mắn, gặp vận đỏ)",
+                meaning: "Hôm nay tôi đã cực kỳ may mắn."
+            },
+            {
+                id: 20,
+                sentence: "私は<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>つねに</span>言葉遣いに気をつけている。",
+                target: "つねに",
+                options: ["Filter", "いつも", "特に", "できるだけ"],
+                answer: 1,
+                explanation: "つねに = いつも (Luôn luôn, thường trực)",
+                meaning: "Tôi lúc nào cũng chú ý đến cách sử dụng từ ngữ của mình."
+            },
+            {
+                id: 21,
+                sentence: "佐藤氏は、<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>たびたび</span>この店を訪れた。",
+                target: "たびたび",
+                options: ["必ず", "ようやく", "偶然", "何度も"],
+                answer: 3,
+                explanation: "たびたび = 何度も (Nhiều lần, thường xuyên)",
+                meaning: "Ông Sato đã ghé thăm cửa hàng này rất nhiều lần."
+            },
+            {
+                id: 22,
+                sentence: "今日の林氏の発言に皆が<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>注目した</span>。",
+                target: "注目（ちゅうもく）する",
+                options: ["関心を持った", "疑問を持った", "感動した", "驚いた"],
+                answer: 0,
+                explanation: "注目（ちゅうもく）する = 関心（かんしん）を持つ (Chú ý, quan tâm dõi theo)",
+                meaning: "Mọi người đều chú ý/bày tỏ sự quan tâm đến phát ngôn hôm nay của ông Hayashi."
+            },
+            {
+                id: 23,
+                sentence: "このことは本人に<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>じかに</span>伝えてください。",
+                target: "じかに",
+                options: ["直接", "あとで", "すべて", "確実に"],
+                answer: 0,
+                explanation: "じかに = 直接（ちょくせつ） (Trực tiếp, đích thân)",
+                meaning: "Hãy truyền đạt chuyện này trực tiếp cho chính chủ."
+            },
+            {
+                id: 24,
+                sentence: "もう少しで<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>衝突する</span>ところだった。",
+                target: "衝突（しょうとつ）する",
+                options: ["倒れる", "壊れる", "ぶつかる", "破れる"],
+                answer: 2,
+                explanation: "衝突（しょうとつ）する = ぶつかる (Va chạm, đụng nhau)",
+                meaning: "Suýt chút nữa là xảy ra va chạm/đâm nhau rồi."
+            },
+            {
+                id: 25,
+                sentence: "高橋さんは、そんな<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>ひきょうな</span>やり方はしませんよ。",
+                target: "ひきょうな",
+                options: ["危ない", "ずるい", "厳しい", "しつこい"],
+                answer: 1,
+                explanation: "ひきょうな = ずるい (Gian lận, bẩn thỉu, không chơi đẹp)",
+                meaning: "Anh Takahashi sẽ không dùng cách chơi bẩn, gian lận như thế đâu."
+            },
+            {
+                id: 26,
+                sentence: "真夏の屋外でずっと仕事をしたら、<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>くたくたになった</span>。",
+                target: "くたくた",
+                options: ["ひどく疲れた", "のどがかわいた", "お腹が空いた", "汗をかいた"],
+                answer: 0,
+                explanation: "くたくた = ひどく疲れた (Mệt lử, mệt rã rời)",
+                meaning: "Làm việc ngoài trời suốt giữa trưa hè khiến tôi mệt rã rời."
+            },
+            {
+                id: 27,
+                sentence: "この10年で、この島の自然環境は<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>わずかに</span>変化した。",
+                target: "わずかに",
+                options: ["急に", "ゆっくり", "大きく", "少し"],
+                answer: 3,
+                explanation: "わずかに = 少し (Một chút, rất ít)",
+                meaning: "Trong 10 năm qua, môi trường tự nhiên của hòn đảo này đã thay đổi một chút."
+            },
+            {
+                id: 28,
+                sentence: "田中さんは子供のころから<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>優秀だった</span>らしい。",
+                target: "優秀（ゆうしゅう）な",
+                options: ["あたまがよかった", "体が丈夫だった", "話がおもしろいかった", "人気があった"],
+                answer: 0,
+                explanation: "優秀（ゆうしゅう）な = あたまがよかった (Thông minh, ưu tú)",
+                meaning: "Nghe nói anh Tanaka từ nhỏ đã rất thông minh, học giỏi."
+            },
+            {
+                id: 29,
+                sentence: "鈴木さんは恥ずかしそうに<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>うつむいていた</span>。",
+                target: "うつむく",
+                options: ["横を向いて", "下を向いて", "頭をかいて", "鼻をかいて"],
+                answer: 1,
+                explanation: "うつむく = 下を向く (Cúi gằm mặt, nhìn xuống dưới)",
+                meaning: "Suzuki cúi gằm mặt xuống vẻ ngượng ngùng."
+            },
+            {
+                id: 30,
+                sentence: "学生時代の友人が<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>いきなり</span>訪ねてきた。",
+                target: "いきなり",
+                options: ["つぎつぎ", "やっと", "とつぜん", "いちどに"],
+                answer: 2,
+                explanation: "いきなり = 突然（とつぜん） (Đột nhiên, bất ngờ)",
+                meaning: "Người bạn thời học sinh đột nhiên đến thăm tôi."
+            },
+            {
+                id: 31,
+                sentence: "ちょっと<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>追加したい</span>データがあります。",
+                target: "追加（ついか）する",
+                options: ["たしたい", "なおしたい", "のせたい", "しらべたい"],
+                answer: 0,
+                explanation: "追加（ついか）する = 足す（たす） (Thêm vào, bổ sung)",
+                meaning: "Tôi có một số dữ liệu muốn thêm vào một chút."
+            },
+            {
+                id: 32,
+                sentence: "その国も今の時期は<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>そうとう</span>暑いだろう。",
+                target: "そうとう",
+                options: ["たぶん", "どうせ", "やはり", "かなり"],
+                answer: 3,
+                explanation: "そうとう = かなり (Khá là, tương đối, cực kì)",
+                meaning: "Quốc gia đó vào thời điểm này chắc cũng tương đối nóng rồi."
+            },
+            {
+                id: 33,
+                sentence: "少しの間、<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>じっとしていて</span>ください。",
+                target: "じっとする",
+                options: ["見ないで", "話さないで", "使わないで", "動かないで"],
+                answer: 3,
+                explanation: "じっとする = 動かない (Im lặng, không di chuyển/động đậy)",
+                meaning: "Làm ơn hãy ngồi im một lát."
+            },
+            {
+                id: 34,
+                sentence: "<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>あやまった</span>情報が流れてしまったようだ。",
+                target: "誤（あやま）った",
+                options: ["古い", "正しくない", "秘密の", "必要のない"],
+                answer: 1,
+                explanation: "あやまった = 正しくない (Sai lệch, không chính xác)",
+                meaning: "Có vẻ như thông tin sai lệch đã bị lan truyền đi mất rồi."
+            },
+            {
+                id: 35,
+                sentence: "ちょっと手が出<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>かさかさしている</span>。",
+                target: "かさかさ",
+                options: ["汚れている", "冷えている", "しびれている", "乾燥している"],
+                answer: 3,
+                explanation: "かさかさ = 乾燥（かんそう）している (Khô ráp, nứt nẻ)",
+                meaning: "Bàn tay tôi hơi khô ráp một chút."
+            },
+            {
+                id: 36,
+                sentence: "荷物の重さは<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>およそ</span>5キロでした。",
+                target: "およそ",
+                options: ["ぜんぶで", "ぴったり", "だいたい", "それぞれ"],
+                answer: 2,
+                explanation: "およそ = だいたい (Khoảng, xấp xỉ)",
+                meaning: "Cân nặng hành lý khoảng chừng 5 ký."
+            },
+            {
+                id: 37,
+                sentence: "もう少し<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>具体的なプラン</span>を教えてほしい。",
+                target: "プラン",
+                options: ["理由", "情報", "特徴", "計画"],
+                answer: 3,
+                explanation: "プラン = 計画（けいかく） (Kế hoạch, dự thảo)",
+                meaning: "Tôi muốn cậu cho biết một kế hoạch cụ thể hơn một chút."
+            },
+            {
+                id: 38,
+                sentence: "市の経済状況は<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>依然として</span>厳しいらしい。",
+                target: "依然（いぜん）として",
+                options: ["相変わらず", "思ったとおり", "実際には", "これまでより"],
+                answer: 0,
+                explanation: "依然（いぜん）として = 相変わらず (Vẫn cứ như vậy, vẫn như xưa)",
+                meaning: "Nghe nói tình hình kinh tế của thành phố vẫn khó khăn như cũ."
+            },
+            {
+                id: 39,
+                sentence: "あのときは本当に<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>必死だった</span>。",
+                target: "必死（ひっし）",
+                options: ["危なかった", "一生懸命だった", "緊張した", "恐ろしかった"],
+                answer: 1,
+                explanation: "必死（ひっし） = 一生懸命（いっしょうけんめい） (Liều mạng, hết sức mình)",
+                meaning: "Lúc đó tôi thực sự đã cố gắng hết sức mình."
+            },
+            {
+                id: 40,
+                sentence: "山の<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>ふもとに</span>きれいな湖があります。",
+                target: "ふもと",
+                options: ["山の向こう", "山の上のほう", "山の中間あたり", "山の下のほう"],
+                answer: 3,
+                explanation: "ふもと = 山の下の方 (Chân núi)",
+                meaning: "Dưới chân núi có một hồ nước rất đẹp."
+            },
+            {
+                id: 41,
+                sentence: "文字のサイズを<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>そろえて</span>ください。",
+                target: "そろえる",
+                options: ["大きくして", "同じにして", "調べて", "教えて"],
+                answer: 1,
+                explanation: "そろえる = 同じにする (Đồng nhất, làm cho bằng nhau/giống nhau)",
+                meaning: "Làm ơn hãy chỉnh kích cỡ chữ cho đồng đều nhau."
+            },
+            {
+                id: 42,
+                sentence: "中野氏は、古い工場が取り壊されて空いた土地を<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>買いしめた</span>そうだ。",
+                target: "買いしめる",
+                options: ["無理に買った", "全部買った", "安く買った", "さっそく買った"],
+                answer: 1,
+                explanation: "買いしめる = 全部買う (Mua toàn bộ, mua gom lại)",
+                meaning: "Nghe nói ông Nakano đã thu mua toàn bộ khu đất trống sau khi nhà máy cũ bị dỡ bỏ."
+            },
+            {
+                id: 43,
+                sentence: "出発<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>間際に</span>、妹から電話がかかってきた。",
+                target: "間際（まぎわ）",
+                options: ["直前", "直後", "当日", "前日"],
+                answer: 0,
+                explanation: "間際 = 直前 (Ngay trước khi, sát nút)",
+                meaning: "Ngay sát giờ xuất phát thì em gái gọi điện đến."
+            },
+            {
+                id: 44,
+                sentence: "薬を飲んだら<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>たちまち</span>痛みが治まった。",
+                target: "たちまち",
+                options: ["すっかり", "やっと", "すぐに", "たしかに"],
+                answer: 2,
+                explanation: "たちまち = すぐに (Ngay lập tức, tức khắc)",
+                meaning: "Uống thuốc vào cái là cơn đau dịu đi ngay lập tức."
+            },
+            {
+                id: 45,
+                sentence: "もう<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>お勘定は済ましました</span>。",
+                target: "お勘定を済ます",
+                options: ["料理は注文しました", "店は予約しました", "店員は呼びました", "お金は払いました"],
+                answer: 3,
+                explanation: "お勘定を済ます = お金を払う (Thanh toán, trả tiền hóa đơn)",
+                meaning: "Tôi đã thanh toán tiền xong rồi."
+            },
+            {
+                id: 46,
+                sentence: "最近は生産が<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>過剰</span>であることが問題になっている。",
+                target: "過剰（かじょう）",
+                options: ["早すぎる", "少なすぎる", "遅すぎる", "多すぎる"],
+                answer: 3,
+                explanation: "過剰 = 多すぎる (Quá mức, dư thừa)",
+                meaning: "Gần đây, việc sản xuất dư thừa đang trở thành một vấn đề lớn."
+            },
+            {
+                id: 47,
+                sentence: "もし資料に<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>あやまり</span>があったら知らせてください。",
+                target: "あやまり",
+                options: ["読みにくいところ", "汚れているところ", "わかりにくいところ", "間違っているところ"],
+                answer: 3,
+                explanation: "あやまり = 間違っているところ (Chỗ sai, sai sót)",
+                meaning: "Nếu trong tài liệu có chỗ nào sai sót xin hãy báo cho tôi."
+            },
+            {
+                id: 48,
+                sentence: "うちの子は<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>臆病</span>だ。",
+                target: "臆病（おくびょう）",
+                options: ["よく病気をする", "何でも怖がる", "何でも忘れる", "よく泣く"],
+                answer: 1,
+                explanation: "臆病 = 何でも怖がる (Nhút nhát, nhát gan)",
+                meaning: "Con nhà tôi nhát gan lắm, cái gì cũng sợ."
+            },
+            {
+                id: 49,
+                sentence: "高橋さんなら<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>とっくに</span>帰りましたよ。",
+                target: "とっくに",
+                options: ["ずっと前に", "一人で", "あわてて", "何も持たずに"],
+                answer: 0,
+                explanation: "とっくに = ずっと前に (Từ lâu rồi, lâu lắm rồi)",
+                meaning: "Anh Takahashi đã về từ lâu rồi đấy."
+            },
+            {
+                id: 50,
+                sentence: "あの自転車は弟に<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>ゆずりました</span>。",
+                target: "ゆずる",
+                options: ["貸しました", "もらいました", "あげました", "借りました"],
+                answer: 2,
+                explanation: "ゆずる = あげる (Nhường lại, tặng lại)",
+                meaning: "Chiếc xe đạp đó tôi đã nhượng lại cho em trai."
+            },
+            {
+                id: 51,
+                sentence: "多くの人が、あの選手のことを今も<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>記憶している</span>。",
+                target: "記憶（きおく）している",
+                options: ["心配して", "語って", "覚えて", "応援して"],
+                answer: 2,
+                explanation: "記憶している = 覚えている (Ghi nhớ, nhớ rõ)",
+                meaning: "Nhiều người đến giờ vẫn còn nhớ về vận động viên đó."
+            },
+            {
+                id: 52,
+                sentence: "中村さんは<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>不平</span>ばかり言っている。",
+                target: "不平（ふへい）",
+                options: ["文句", "冗談", "うそ", "自慢"],
+                answer: 0,
+                explanation: "不平 = 文句 (Cằn nhằn, phàn nàn, bất bình)",
+                meaning: "Anh Nakamura suốt ngày chỉ phàn nàn cằn nhằn thôi."
+            },
+            {
+                id: 53,
+                sentence: "あんなことを言われたら、誰だって<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>むかつく</span>よ。",
+                target: "むかつく",
+                options: ["怒る", "驚く", "困る", "怖がる"],
+                answer: 0,
+                explanation: "むかつく = 怒る (Bực mình, nổi giận, cáu bẳn)",
+                meaning: "Bị nói như thế thì ai mà chả nổi điên lên."
+            },
+            {
+                id: 54,
+                sentence: "高橋さんがあんなに<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>勝手な</span>人だとは思わなかった。",
+                target: "勝手（かって）な",
+                options: ["いじわるな", "わがままな", "なさけない", "だらしない"],
+                answer: 1,
+                explanation: "勝手な = わがままな (Ích kỷ, tùy tiện, cá nhân)",
+                meaning: "Tôi không nghĩ anh Takahashi lại là người tùy tiện, ích kỷ như thế."
+            },
+            {
+                id: 55,
+                sentence: "今回の件は、<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>まれな</span>例です。",
+                target: "まれな",
+                options: ["複雑な", "よくある", "ほとんどない", "単純な"],
+                answer: 2,
+                explanation: "まれな = ほとんどない (Hiếm, hầu như không có)",
+                meaning: "Trường hợp lần này là một ví dụ vô cùng hiếm gặp."
+            },
+            {
+                id: 56,
+                sentence: "車にボールを<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>当てて</span>、しかられた。",
+                target: "当てる",
+                options: ["ぶつけて", "隠して", "落として", "詰めて"],
+                answer: 0,
+                explanation: "当てる = ぶつける (Va vào, ném trúng, đụng trúng)",
+                meaning: "Tôi bị mắng vì đã ném bóng trúng vào xe ô tô."
+            },
+            {
+                id: 57,
+                sentence: "その作家は<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>あわれな</span>人生を送った。",
+                target: "あわれな",
+                options: ["たいくつな", "おかしな", "かわいそうな", "不安な"],
+                answer: 2,
+                explanation: "あわれな = かわいそうな (Bi thương, đáng thương, tội nghiệp)",
+                meaning: "Nhà văn đó đã trải qua một cuộc đời vô cùng tội nghiệp."
+            },
+            {
+                id: 58,
+                sentence: "<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>当分は</span>使わない予定です。",
+                target: "当分（とうぶん）",
+                options: ["これから", "全部", "今回", "しばらく"],
+                answer: 3,
+                explanation: "当分 = しばらく (Tạm thời, một thời gian ngắn tới)",
+                meaning: "Tôi dự định là tạm thời sẽ chưa dùng đến nó."
+            },
+            {
+                id: 59,
+                sentence: "留学の話が<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>一転した</span>。",
+                target: "一転（いってん）した",
+                options: ["急にとまった", "すっかり変わった", "少し進んだ", "とうとう許された"],
+                answer: 1,
+                explanation: "一転する = すっかり変わった (Thay đổi hoàn toàn, quay ngoắt 180 độ)",
+                meaning: "Câu chuyện đi du học đã thay đổi hoàn toàn."
+            },
+            {
+                id: 60,
+                sentence: "テストの前日になって<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>じたばたしても</span>しかたない。",
+                target: "じたばたする",
+                options: ["慌てても", "心配しても", "緊張しても", "悩んでも"],
+                answer: 0,
+                explanation: "じたばたする = 慌て（あわて）る (Quống quýt, xoắn xuýt lên, hốt hoảng vô ích)",
+                meaning: "Đến sát ngày thi rồi mới cuống cuồng lên thì cũng chẳng ích gì."
+            },
+            {
+                id: 61,
+                sentence: "あの人の冷たい態度には<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>失望した</span>。",
+                target: "失望（しつぼう）する",
+                options: ["がっかりした", "びっくりした", "かっとした", "ぞっとした"],
+                answer: 0,
+                explanation: "失望する = がっかりする (Thất vọng, chán nản)",
+                meaning: "Tôi rất thất vọng trước thái độ lạnh lùng của người đó."
+            },
+            {
+                id: 62,
+                sentence: "すぐに仕事に<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>とりかかります</span>。",
+                target: "とりかかる",
+                options: ["仕事を探します", "仕事を始めます", "仕事を教えます", "仕事を頼みます"],
+                answer: 1,
+                explanation: "とりかかる = 始める (Bắt tay vào làm, khởi động)",
+                meaning: "Tôi sẽ bắt tay vào công việc ngay lập tức."
+            },
+            {
+                id: 63,
+                sentence: "手書きの文字には書いた人の<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>人柄</span>が出る。",
+                target: "人柄（ひとがら）",
+                options: ["格好", "体調", "気分", "性格"],
+                answer: 3,
+                explanation: "人柄 = 性格 (Tính cách, nhân phẩm của một con người)",
+                meaning: "Nét chữ viết tay thể hiện rõ tính cách của người viết."
+            },
+            {
+                id: 64,
+                sentence: "スピーチは<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>案の定</span>うまくできなかった。",
+                target: "案の定（あんのじょう）",
+                options: ["あまり", "あいかわらず", "やっぱり", "ぜんぜん"],
+                answer: 2,
+                explanation: "案の定 = やっぱり (Đúng như dự đoán, quả nhiên)",
+                meaning: "Quả nhiên là tôi đã không thể thực hiện bài phát biểu một cách suôn sẻ."
+            },
+            {
+                id: 65,
+                sentence: "ごみを<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>くるんで</span>捨てた。",
+                target: "くるむ",
+                options: ["縛って", "集めて", "分けて", "包んで"],
+                answer: 3,
+                explanation: "くるむ = 包む（つつむ） (Gói lại, bọc kín)",
+                meaning: "Tôi đã gói rác lại rồi mới vứt."
+            },
+            {
+                id: 66,
+                sentence: "この仕事はとても<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>ハードだ</span>。",
+                target: "ハードだ",
+                options: ["楽しい", "簡単だ", "大変だ", "新しい"],
+                answer: 2,
+                explanation: "ハードだ = 大変（たいへん）だ (Khó khăn, vất vả, nặng nhọc)",
+                meaning: "Công việc này thực sự rất vất vả."
+            },
+            {
+                id: 67,
+                sentence: "その話を聞いて<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>動揺した</span>。",
+                target: "動揺（どうよう）する",
+                options: ["うれしくなった", "不安になった", "不満に思った", "面白いと思った"],
+                answer: 1,
+                explanation: "動揺する = 不anになる / 動揺 (Dao động, lo lắng, bồn chồn)",
+                meaning: "Nghe xong câu chuyện đó tôi cảm thấy vô cùng lo lắng, dao động."
+            },
+            {
+                id: 68,
+                sentence: "早く<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>引き返した</span>ほうがいい。",
+                target: "引き返す",
+                options: ["払った", "直した", "戻った", "答えた"],
+                answer: 2,
+                explanation: "引き返す = 戻る（もどる） (Quay trở lại, đi lùi lại)",
+                meaning: "Tốt hơn là chúng ta nên nhanh chóng quay trở lại."
+            },
+            {
+                id: 69,
+                sentence: "機能を<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>一層</span>強化したい。",
+                target: "一層（いっそう）",
+                options: ["すぐに", "少し", "できるだけ", "もっと"],
+                answer: 3,
+                explanation: "一層 = もっと (Hơn một tầng, thêm nữa, nhiều hơn)",
+                meaning: "Tôi muốn tăng cường mạnh mẽ hơn nữa các tính năng."
+            },
+            {
+                id: 70,
+                sentence: "急にひどい頭痛がしてきたので、<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>かかりつけの</span>病院に行った。",
+                target: "かかりつけ",
+                options: ["いつも行く", "休日も開いている", "近くの", "専門の"],
+                answer: 0,
+                explanation: "かかりつけ = いつも行く (Bác sĩ quen, phòng khám gia đình hay tới)",
+                meaning: "Cơn đau đầu dữ dội đột ngột ập tới nên tôi đã đi đến bệnh viện mình vẫn thường ghé."
+            },
+            {
+                id: 71,
+                sentence: "あの選手には<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>テクニック</span>がある。",
+                target: "テクニック",
+                options: ["自信", "技術", "経験", "体力"],
+                answer: 1,
+                explanation: "テクニック = 技術（ぎじゅつ） (Kỹ thuật, kỹ xảo)",
+                meaning: "Vận động viên đó sở hữu kỹ thuật cá nhân rất tốt."
+            },
+            {
+                id: 72,
+                sentence: "ここには大量の<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>書籍が</span>収められている。",
+                target: "書籍（しょせき）",
+                options: ["新聞", "絵", "本", "手紙"],
+                answer: 2,
+                explanation: "書籍 = 本 (Sách vở, thư tịch)",
+                meaning: "Nơi đây lưu trữ một lượng sách vở vô cùng khổng lồ."
+            },
+            {
+                id: 73,
+                sentence: "今年になって国の方針が<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>一転した</span>。",
+                target: "一転（いってん）した",
+                options: ["すっかり変わった", "少し変わった", "やっと決まった", "すぐに決まった"],
+                answer: 0,
+                explanation: "一転する = すっかり変わった (Thay đổi hoàn toàn)",
+                meaning: "Bước sang năm nay, phương châm của đất nước đã thay đổi hoàn toàn."
+            },
+            {
+                id: 74,
+                sentence: "この道具は先が<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>とがっている</span>。",
+                target: "とがっている",
+                options: ["柔らかくなって", "細かくなって", "硬くなって", "太くなって"],
+                answer: 1, // User options had "細かくなって" which represents "細くなっている" in standard JLPT tests
+                explanation: "とがっている = 細くなっている / 細かくなって (Nhọn, thon nhỏ lại ở đầu)",
+                meaning: "Dụng cụ này có phần đầu được vát nhọn."
+            },
+            {
+                id: 75,
+                sentence: "彼がしていることは<span class='bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900 text-rose-600 font-bold'>くだらない</span>。",
+                target: "くだらない",
+                options: ["効果がない", "目的がない", "変化がない", "価値がない"],
+                answer: 3,
+                explanation: "くだらない = 価値がない (Vô vị, tầm thường, vô giá trị)",
+                meaning: "Mấy việc cậu ta đang làm thật là vô vị tầm thường."
+            }
+        ];
+
+        // State variables
+        let currentQuizIndex = 0;
+        let scoreCorrect = 0;
+        let scoreWrong = 0;
+        let bookmarkedIds = [];
+        let completedIds = [];
+        let currentView = 'quiz'; // 'quiz', 'flash', 'challenge'
+
+        // Challenge Mode State
+        let challengeTimer = null;
+        let challengeTimeLeft = 60;
+        let challengeScore = 0;
+        let challengeCorrect = 0;
+        let challengeActiveQuestion = null;
+        let challengeHighScore = 0;
+
+        // Sound Synthesis (Web Audio API)
+        function playEffectSound(type) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+                    osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08); // E5
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.35);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, ctx.currentTime);
+                    osc.frequency.setValueAtTime(120, ctx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.45);
+                } else if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.03, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.08);
+                }
+            } catch (e) {
+                console.warn("Audio Context not allowed or initialized yet", e);
+            }
+        }
+
+        // Load settings & progress from LocalStorage
+        function loadProgress() {
+            const savedBookmarks = localStorage.getItem('jlpt_bookmarks');
+            const savedCompleted = localStorage.getItem('jlpt_completed');
+            const savedCorrect = localStorage.getItem('jlpt_correct');
+            const savedWrong = localStorage.getItem('jlpt_wrong');
+            const savedHighScore = localStorage.getItem('jlpt_highscore');
+            const savedTheme = localStorage.getItem('jlpt_theme');
+
+            if (savedBookmarks) bookmarkedIds = JSON.parse(savedBookmarks);
+            if (savedCompleted) completedIds = JSON.parse(savedCompleted);
+            if (savedCorrect) scoreCorrect = parseInt(savedCorrect);
+            if (savedWrong) scoreWrong = parseInt(savedWrong);
+            if (savedHighScore) challengeHighScore = parseInt(savedHighScore);
+
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+
+            updateProgressUI();
+        }
+
+        // Save states to LocalStorage
+        function saveProgress() {
+            localStorage.setItem('jlpt_bookmarks', JSON.stringify(bookmarkedIds));
+            localStorage.setItem('jlpt_completed', JSON.stringify(completedIds));
+            localStorage.setItem('jlpt_correct', scoreCorrect);
+            localStorage.setItem('jlpt_wrong', scoreWrong);
+            localStorage.setItem('jlpt_highscore', challengeHighScore);
+        }
+
+        // Progress bar and state UI elements
+        function updateProgressUI() {
+            const progressPercent = Math.min(100, Math.round((completedIds.length / quizData.length) * 100));
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+            document.getElementById('progress-text').textContent = `${completedIds.length}/${quizData.length}`;
+
+            document.getElementById('score-correct').textContent = scoreCorrect;
+            document.getElementById('score-wrong').textContent = scoreWrong;
+
+            const total = scoreCorrect + scoreWrong;
+            const rateText = total > 0 ? `${Math.round((scoreCorrect / total) * 100)}%` : '0%';
+            document.getElementById('stats-correct-rate').textContent = rateText;
+            document.getElementById('challenge-high-score').textContent = challengeHighScore;
+        }
+
+        // Japanese Text to Speech implementation (Native Browser engine)
+        function speakJapanese(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Stop current speech
+                const rawText = text.replace(/<\/?[^>]+(>|$)/g, ""); // strip html
+                const utterance = new SpeechSynthesisUtterance(rawText);
+                utterance.lang = 'ja-JP';
+                utterance.rate = 0.85; // slightly slower for educational purposes
+
+                // Try finding Google Japanese Voice if possible
+                const voices = window.speechSynthesis.getVoices();
+                const jpVoice = voices.find(voice => voice.lang.startsWith('ja'));
+                if (jpVoice) utterance.voice = jpVoice;
+
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("Hệ thống trình duyệt của bạn không hỗ trợ phát âm tự động!");
+            }
+        }
+
+        // QUIZ: Render Question
+        function renderQuizQuestion() {
+            const question = quizData[currentQuizIndex];
+
+            // Sentence setup
+            document.getElementById('quiz-index').textContent = `${question.id}`;
+            document.getElementById('quiz-sentence').innerHTML = question.sentence;
+
+            // Bookmark star icon
+            const isBookmarked = bookmarkedIds.includes(question.id);
+            document.getElementById('bookmark-icon').textContent = isBookmarked ? '★' : '☆';
+            document.getElementById('bookmark-btn').className = isBookmarked
+                ? 'flex items-center gap-1.5 text-yellow-500 hover:text-yellow-600 transition font-bold'
+                : 'flex items-center gap-1.5 text-slate-400 hover:text-yellow-500 transition';
+
+            // Options Setup
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            // Render 4 answer choices
+            question.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-rose-400 hover:bg-rose-50/30 transition duration-150 flex items-center justify-between text-base font-medium text-slate-700 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-600/50";
+
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 flex items-center justify-center font-bold text-xs text-slate-400">${idx + 1}</span>
+                        <span class="jp-font text-lg font-semibold">${opt}</span>
+                    </div>
+                `;
+
+                btn.onclick = () => selectQuizAnswer(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            // Reset feedback
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.add('hidden');
+            fb.className = "p-5 rounded-2xl border transition-all duration-300";
+        }
+
+        // Action when user clicks choice
+        let quizAnswered = false;
+        function selectQuizAnswer(selectedIndex, clickedBtn) {
+            if (quizAnswered) return; // Prevent double answers
+            quizAnswered = true;
+
+            const question = quizData[currentQuizIndex];
+            const isCorrect = selectedIndex === question.answer;
+
+            // Tracking progress
+            if (!completedIds.includes(question.id)) {
+                completedIds.push(question.id);
+            }
+
+            const buttons = document.getElementById('quiz-options').children;
+
+            if (isCorrect) {
+                playEffectSound('correct');
+                scoreCorrect++;
+                clickedBtn.className = "w-full text-left p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 transition duration-150 flex items-center justify-between";
+                clickedBtn.querySelector('span').className = "w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs";
+                clickedBtn.querySelector('span').textContent = "✓";
+                showFeedback(true, question);
+            } else {
+                playEffectSound('wrong');
+                scoreWrong++;
+                clickedBtn.className = "w-full text-left p-4 rounded-2xl bg-rose-50 border-2 border-rose-500 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300 transition duration-150 flex items-center justify-between";
+                clickedBtn.querySelector('span').className = "w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-xs";
+                clickedBtn.querySelector('span').textContent = "✗";
+
+                // Highlight Correct Answer
+                const correctBtn = buttons[question.answer];
+                correctBtn.className = "w-full text-left p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-emerald-800 dark:bg-emerald-950/20 dark:text-emerald-300 transition duration-150 flex items-center justify-between";
+                correctBtn.querySelector('span').className = "w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs";
+                correctBtn.querySelector('span').textContent = "✓";
+                showFeedback(false, question);
+            }
+
+            saveProgress();
+            updateProgressUI();
+        }
+
+        // Show detailed explanations
+        function showFeedback(isCorrect, question) {
+            const fb = document.getElementById('quiz-feedback');
+            const icon = document.getElementById('feedback-icon');
+            const title = document.getElementById('feedback-title');
+            const desc = document.getElementById('feedback-desc');
+            const meaning = document.getElementById('feedback-meaning');
+
+            fb.classList.remove('hidden');
+            if (isCorrect) {
+                fb.classList.add('bg-emerald-50', 'border-emerald-200', 'dark:bg-emerald-950/20', 'dark:border-emerald-800');
+                icon.textContent = "🌸";
+                title.textContent = "Bạn đã trả lời chính xác!";
+                title.className = "font-bold text-lg text-emerald-800 dark:text-emerald-300";
+            } else {
+                fb.classList.add('bg-rose-50', 'border-rose-200', 'dark:bg-rose-950/20', 'dark:border-rose-800');
+                icon.textContent = "🍁";
+                title.textContent = "Rất tiếc, chưa chính xác!";
+                title.className = "font-bold text-lg text-rose-800 dark:text-rose-300";
+            }
+
+            desc.innerHTML = `Từ đồng nghĩa: <strong class="text-rose-600 dark:text-rose-400 text-base jp-font">${question.target}</strong> tương đương với <strong class="text-emerald-600 dark:text-emerald-400 text-base jp-font">${question.options[question.answer]}</strong>.`;
+            meaning.innerHTML = `<strong>Giải nghĩa câu:</strong> "${question.meaning}" <br><span class="text-slate-400 font-normal">Công thức: ${question.explanation}</span>`;
+        }
+
+        // FLASHCARDS: Render entire database deck
+        function renderFlashcards() {
+            const grid = document.getElementById('flash-grid');
+            const searchQuery = document.getElementById('flash-search').value.toLowerCase();
+            const filterType = document.getElementById('flash-filter').value;
+
+            grid.innerHTML = '';
+
+            let filteredList = quizData.filter(item => {
+                // Match search
+                const matchSearch = item.target.toLowerCase().includes(searchQuery) ||
+                    item.meaning.toLowerCase().includes(searchQuery) ||
+                    item.explanation.toLowerCase().includes(searchQuery);
+
+                // Match filter
+                const isBookmarked = bookmarkedIds.includes(item.id);
+                const matchFilter = (filterType === 'all') || (filterType === 'bookmarked' && isBookmarked);
+
+                return matchSearch && matchFilter;
+            });
+
+            if (filteredList.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-12 text-center text-slate-400">
+                        <span class="text-4xl block mb-2">🍃</span> Không tìm thấy từ vựng nào phù hợp bộ lọc!
+                    </div>
+                `;
+                return;
+            }
+
+            filteredList.forEach(item => {
+                const card = document.createElement('div');
+                const isBookmarked = bookmarkedIds.includes(item.id);
+                card.className = "p-5 rounded-2xl bg-amber-50/20 border border-slate-200/60 dark:bg-slate-900/40 dark:border-slate-800 flex flex-col justify-between gap-4 transition hover:shadow-md";
+                card.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 px-2 py-0.5 rounded font-bold">#${item.id}</span>
+                            <button onclick="toggleCardBookmark(${item.id})" class="text-lg transition hover:scale-110">
+                                ${isBookmarked ? '★' : '☆'}
+                            </button>
+                        </div>
+                        <h4 class="text-xl font-bold jp-font text-rose-500 flex items-center gap-2">
+                            ${item.target}
+                            <span class="text-slate-300 font-light text-sm">➔</span>
+                            <span class="text-emerald-600 dark:text-emerald-400">${item.options[item.answer]}</span>
+                        </h4>
+                        <p class="text-xs text-slate-400 italic font-mono">${item.explanation}</p>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${item.meaning}</p>
+                    </div>
+                    <div class="flex gap-2 justify-end border-t border-slate-100 dark:border-slate-800 pt-3">
+                        <button onclick="speakJapanese('${item.target}')" class="px-3 py-1.5 bg-white text-rose-500 rounded-xl border border-slate-200 hover:bg-rose-50 transition text-xs font-semibold flex items-center gap-1 dark:bg-slate-800 dark:border-slate-700">
+                            🔊 Từ khóa
+                        </button>
+                        <button onclick="speakJapanese('${item.meaning}')" class="px-3 py-1.5 bg-slate-100 text-slate-600 rounded-xl hover:bg-slate-200 transition text-xs font-semibold flex items-center gap-1 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+                            🔊 Câu ví dụ
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Toggle bookmarks helper
+        function toggleCardBookmark(id) {
+            playEffectSound('click');
+            if (bookmarkedIds.includes(id)) {
+                bookmarkedIds = bookmarkedIds.filter(bid => bid !== id);
+            } else {
+                bookmarkedIds.push(id);
+            }
+            saveProgress();
+            updateProgressUI();
+            if (currentView === 'flash') renderFlashcards();
+            else renderQuizQuestion();
+        }
+
+        // CHALLENGE: Quick reaction speed challenge
+        function startChallenge() {
+            playEffectSound('click');
+            document.getElementById('challenge-start-screen').classList.add('hidden');
+            document.getElementById('challenge-end-screen').classList.add('hidden');
+            document.getElementById('challenge-game-screen').classList.remove('hidden');
+
+            challengeTimeLeft = 60;
+            challengeScore = 0;
+            challengeCorrect = 0;
+
+            document.getElementById('challenge-timer').textContent = `${challengeTimeLeft}s`;
+            document.getElementById('challenge-score').textContent = challengeScore;
+
+            nextChallengeQuestion();
+
+            // Game countdown
+            challengeTimer = setInterval(() => {
+                challengeTimeLeft--;
+                document.getElementById('challenge-timer').textContent = `${challengeTimeLeft}s`;
+                document.getElementById('challenge-timer-progress').style.width = `${(challengeTimeLeft / 60) * 100}%`;
+
+                if (challengeTimeLeft <= 0) {
+                    endChallenge();
+                }
+            }, 1000);
+        }
+
+        function nextChallengeQuestion() {
+            // Get random question
+            const randomIndex = Math.floor(Math.random() * quizData.length);
+            challengeActiveQuestion = quizData[randomIndex];
+
+            document.getElementById('challenge-sentence').innerHTML = challengeActiveQuestion.sentence;
+
+            const optionsContainer = document.getElementById('challenge-options');
+            optionsContainer.innerHTML = '';
+
+            challengeActiveQuestion.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-orange-400 transition flex items-center gap-3 text-sm font-semibold dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700";
+                btn.innerHTML = `
+                    <span class="w-6 h-6 rounded-full bg-orange-100 dark:bg-slate-700 text-orange-600 flex items-center justify-center text-xs font-bold">${idx + 1}</span>
+                    <span class="jp-font text-base">${opt}</span>
+                `;
+                btn.onclick = () => selectChallengeAnswer(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectChallengeAnswer(idx, btn) {
+            const isCorrect = idx === challengeActiveQuestion.answer;
+            const buttons = document.getElementById('challenge-options').children;
+
+            // Block clicks on others
+            for (let b of buttons) {
+                b.disabled = true;
+            }
+
+            if (isCorrect) {
+                playEffectSound('correct');
+                challengeScore += 10;
+                challengeCorrect++;
+                btn.className = "w-full text-left p-4 rounded-xl bg-emerald-50 border border-emerald-500 text-emerald-800 dark:bg-emerald-950 dark:border-emerald-800 flex items-center gap-3 text-sm font-semibold";
+            } else {
+                playEffectSound('wrong');
+                challengeScore = Math.max(0, challengeScore - 5);
+                btn.className = "w-full text-left p-4 rounded-xl bg-rose-50 border border-rose-500 text-rose-800 dark:bg-rose-950 dark:border-rose-800 flex items-center gap-3 text-sm font-semibold";
+
+                // Highlight correct
+                buttons[challengeActiveQuestion.answer].className = "w-full text-left p-4 rounded-xl bg-emerald-50 border border-emerald-400 text-emerald-800 dark:bg-emerald-950/40 flex items-center gap-3 text-sm font-semibold";
+            }
+
+            document.getElementById('challenge-score').textContent = challengeScore;
+
+            setTimeout(() => {
+                if (challengeTimeLeft > 0) nextChallengeQuestion();
+            }, 1000);
+        }
+
+        function endChallenge() {
+            clearInterval(challengeTimer);
+            document.getElementById('challenge-game-screen').classList.add('hidden');
+            document.getElementById('challenge-end-screen').classList.remove('hidden');
+
+            document.getElementById('challenge-final-score').textContent = challengeScore;
+            document.getElementById('challenge-correct-count').textContent = challengeCorrect;
+
+            // Save High Score
+            if (challengeScore > challengeHighScore) {
+                challengeHighScore = challengeScore;
+                saveProgress();
+                updateProgressUI();
+            }
+        }
+
+        // Navigation Handlers
+        function switchView(view) {
+            playEffectSound('click');
+            currentView = view;
+
+            // Hide all
+            document.getElementById('panel-quiz').classList.add('hidden');
+            document.getElementById('panel-flash').classList.add('hidden');
+            document.getElementById('panel-challenge').classList.add('hidden');
+
+            // Reset navigation active styles
+            document.getElementById('nav-quiz').className = "flex items-center gap-3 px-4 py-3 rounded-2xl bg-slate-50 text-slate-600 hover:bg-slate-100 font-semibold transition w-full text-left dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600";
+            document.getElementById('nav-flash').className = "flex items-center gap-3 px-4 py-3 rounded-2xl bg-slate-50 text-slate-600 hover:bg-slate-100 font-semibold transition w-full text-left dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600";
+            document.getElementById('nav-challenge').className = "flex items-center gap-3 px-4 py-3 rounded-2xl bg-slate-50 text-slate-600 hover:bg-slate-100 font-semibold transition w-full text-left dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600";
+
+            if (view === 'quiz') {
+                document.getElementById('panel-quiz').classList.remove('hidden');
+                document.getElementById('nav-quiz').className = "flex items-center gap-3 px-4 py-3 rounded-2xl bg-rose-500 text-white font-semibold shadow-md shadow-rose-100 transition w-full text-left dark:shadow-none";
+                renderQuizQuestion();
+            } else if (view === 'flash') {
+                document.getElementById('panel-flash').classList.remove('hidden');
+                document.getElementById('nav-flash').className = "flex items-center gap-3 px-4 py-3 rounded-2xl bg-rose-500 text-white font-semibold shadow-md shadow-rose-100 transition w-full text-left dark:shadow-none";
+                renderFlashcards();
+            } else if (view === 'challenge') {
+                document.getElementById('panel-challenge').classList.remove('hidden');
+                document.getElementById('nav-challenge').className = "flex items-center gap-3 px-4 py-3 rounded-2xl bg-rose-500 text-white font-semibold shadow-md shadow-rose-100 transition w-full text-left dark:shadow-none";
+                document.getElementById('challenge-start-screen').classList.remove('hidden');
+                document.getElementById('challenge-game-screen').classList.add('hidden');
+                document.getElementById('challenge-end-screen').classList.add('hidden');
+            }
+        }
+
+        // Initialize Falling Cherry Blossoms (Aesthetic effect)
+        function generateBlossoms() {
+            const container = document.getElementById('blossom-container');
+            const totalBlossoms = 15;
+            for (let i = 0; i < totalBlossoms; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'cherry-blossom';
+                petal.style.left = `${Math.random() * 100}vw`;
+                petal.style.width = `${Math.random() * 8 + 6}px`;
+                petal.style.height = `${Math.random() * 8 + 6}px`;
+                petal.style.animationDuration = `${Math.random() * 8 + 5}s`;
+                petal.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(petal);
+            }
+        }
+
+        // Event Setup
+        window.onload = function () {
+            loadProgress();
+            generateBlossoms();
+            renderQuizQuestion();
+
+            // Nav buttons
+            document.getElementById('nav-quiz').onclick = () => switchView('quiz');
+            document.getElementById('nav-flash').onclick = () => switchView('flash');
+            document.getElementById('nav-challenge').onclick = () => switchView('challenge');
+
+            // Header Theme btn
+            document.getElementById('theme-btn').onclick = () => {
+                playEffectSound('click');
+                const doc = document.documentElement;
+                if (doc.classList.contains('dark')) {
+                    doc.classList.remove('dark');
+                    localStorage.setItem('jlpt_theme', 'light');
+                } else {
+                    doc.classList.add('dark');
+                    localStorage.setItem('jlpt_theme', 'dark');
+                }
+            };
+
+            // Bookmark Quiz item
+            document.getElementById('bookmark-btn').onclick = () => {
+                const activeId = quizData[currentQuizIndex].id;
+                toggleCardBookmark(activeId);
+            };
+
+            // Audio Sentence pronunciation
+            document.getElementById('tts-sentence-btn').onclick = () => {
+                playEffectSound('click');
+                const sentence = quizData[currentQuizIndex].sentence;
+                speakJapanese(sentence);
+            };
+
+            // Flashcards filters
+            document.getElementById('flash-search').oninput = renderFlashcards;
+            document.getElementById('flash-filter').onchange = renderFlashcards;
+
+            // Next quiz question handler
+            document.getElementById('next-btn').onclick = () => {
+                playEffectSound('click');
+                quizAnswered = false;
+                currentQuizIndex = (currentQuizIndex + 1) % quizData.length;
+                renderQuizQuestion();
+            };
+
+            // Reset progress data
+            document.getElementById('reset-progress-btn').onclick = () => {
+                if (confirm('Bạn có chắc chắn muốn thiết lập lại toàn bộ tiến độ và điểm số không?')) {
+                    localStorage.clear();
+                    bookmarkedIds = [];
+                    completedIds = [];
+                    scoreCorrect = 0;
+                    scoreWrong = 0;
+                    challengeHighScore = 0;
+                    saveProgress();
+                    updateProgressUI();
+                    renderQuizQuestion();
+                    alert('Đã thiết lập lại dữ liệu thành công!');
+                }
+            };
+
+            // Challenge actions
+            document.getElementById('challenge-start-btn').onclick = startChallenge;
+            document.getElementById('challenge-restart-btn').onclick = startChallenge;
+        };
+    </script>
+</body>
+
+</html>
